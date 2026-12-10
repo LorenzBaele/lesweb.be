@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesweb</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%B8%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+:root{
+  --bg:#F2F4F3; --surface:#FFFFFF; --ink:#1E2740; --ink-soft:#5A6378; --line:#D3D8DE; --line-soft:#E5E8EC;
+  --brass:#B5862A; --brass-fill:rgba(181,134,42,.20); --brass-soft:#F5EDDC; --brass-ink:#6B4C10;
+  --past:#7A86A0; --danger:#B3402F; --focus:#2F5BD3;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151C; --surface:#1B1F29; --ink:#E7E9EF; --ink-soft:#A3AABA; --line:#363C4A; --line-soft:#272C37;
+    --brass:#D9AE52; --brass-fill:rgba(217,174,82,.20); --brass-soft:#2F2918; --brass-ink:#F0D38F;
+    --past:#8E99B0; --danger:#E3735F; --focus:#86A6FF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151C; --surface:#1B1F29; --ink:#E7E9EF; --ink-soft:#A3AABA; --line:#363C4A; --line-soft:#272C37;
+  --brass:#D9AE52; --brass-fill:rgba(217,174,82,.20); --brass-soft:#2F2918; --brass-ink:#F0D38F;
+  --past:#8E99B0; --danger:#E3735F; --focus:#86A6FF; color-scheme:dark;
+}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px);touch-action:manipulation;-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--ink);color:var(--surface);padding:8px 14px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer}
+.pill[aria-expanded="true"]{background:var(--line-soft);color:var(--ink)}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.panel input,.panel select{width:100%;min-width:0}
+.panel-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.link{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--ink-soft);font-size:14px;padding:8px 10px;min-height:44px;border-radius:10px;cursor:pointer}
+.link:hover{background:var(--line-soft);color:var(--ink)}
+.side-foot{display:grid;gap:2px;border-top:2px solid var(--line);padding-top:10px;margin-top:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 4px}
+
+
+
+
+.brand svg{flex:none}
+.brand h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
+.stu-list{display:flex;flex-direction:column;gap:2px}
+.stu{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;min-height:44px;border:0;border-radius:10px;background:transparent;cursor:pointer}
+.stu{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.stu.dragging{opacity:.35}
+.drag-ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--brass);border-radius:10px;padding:8px 14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.is-dragging #stuList .folder{outline:1px dashed var(--line);outline-offset:1px;border-radius:12px}
+.loose-empty{display:none}
+.is-dragging .loose-empty{display:block}
+#stuList .folder.drop-over{background:var(--brass-soft);outline:2px solid var(--brass);border-radius:12px}
+.empty-folder .link{font-size:14px;min-height:44px;padding:6px 10px;margin-left:2px}
+.sname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stime{flex:none;font-size:13px;font-weight:400;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.stu:hover{background:var(--line-soft)}
+.stu[aria-current="true"]{background:var(--brass-soft);color:var(--brass-ink);font-weight:600}
+.stu.grp{position:relative}
+.stu.grp::before{content:"";position:absolute;left:3px;width:2px;top:0;bottom:-2px;border-radius:2px;background:var(--line)}
+.stu.grp-first::before{top:12px}
+.stu.grp-last::before{bottom:12px}
+.status{font-size:13px;color:var(--ink-soft);padding:2px 10px 0}
+.status.err{color:var(--danger)}
+input[type=text],input[type=date],input[type=time],textarea,select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+textarea{width:100%;min-height:110px;resize:vertical;line-height:1.5}
+.btn{background:var(--ink);color:var(--surface);border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:14px}
+.ghost[data-armed]{color:var(--danger);border-color:var(--danger)}
+main{padding:12px 36px 48px;min-width:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.lessonbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.lessonbar label{display:flex;align-items:center;gap:10px;font-weight:600}
+.dirty{font-size:14px;color:var(--brass-ink);background:var(--brass-soft);border-radius:999px;padding:4px 12px}
+.save{margin-left:auto;min-width:130px}
+.save.done{background:var(--brass);color:#fff}
+.udot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brass);margin-left:8px;vertical-align:middle}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;container-type:inline-size}
+.app.side-off .wrap{max-width:none}
+.empty{color:var(--ink-soft);font-size:18px;padding-top:40px;max-width:40ch}
+.name{flex:0 1 auto;min-width:0;font-size:26px;font-weight:700;letter-spacing:-.015em;line-height:1.2;margin:0 8px 0 0;overflow-wrap:anywhere}
+.compose{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.body-grid>.compose{align-self:stretch}
+.small{font-size:14px;color:var(--ink-soft)}
+.err-msg{font-size:13px;color:var(--danger);margin:0}
+.side-actions{display:flex;gap:2px;flex-wrap:wrap}
+.folder{margin-top:4px}
+.fhead{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;min-height:42px;border:0;background:transparent;border-radius:10px;font-weight:600;color:var(--ink-soft);cursor:pointer;text-align:left}
+.fhead:hover{background:var(--line-soft)}
+.fhead.static{cursor:default;min-height:34px}
+.fhead.static:hover{background:transparent}
+.chev{display:inline-grid;place-items:center;width:14px;transition:transform .15s}
+.fhead[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.count{margin-left:auto;font-weight:400;font-size:13px}
+.todo-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;font-weight:600;cursor:pointer;text-align:left}
+.tcount{margin-left:auto;min-width:24px;text-align:center;font-size:13px;border-radius:999px;padding:1px 8px;background:var(--brass-soft);color:var(--brass-ink)}
+.tcount:empty{display:none}
+.todo-sec{display:grid;gap:6px}
+.todo-sec[hidden]{display:none}
+.todo-list{display:grid;gap:2px}
+.todo-list:empty{display:none}
+.todo{display:flex;align-items:center;gap:10px;min-height:44px;min-width:0}
+.tcheck{flex:none;width:44px;height:44px;margin:0 -6px 0 -10px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--surface);padding:0}
+.tcheck span{width:24px;height:24px;border:2px solid var(--line);border-radius:7px;display:grid;place-items:center}
+.tcheck[aria-checked="true"] span{background:var(--brass);border-color:var(--brass)}
+.tcheck svg{opacity:0}
+.tcheck[aria-checked="true"] svg{opacity:1}
+.ttext{flex:1;min-width:0;overflow-wrap:anywhere}
+.todo.done .ttext{text-decoration:line-through;color:var(--ink-soft)}
+.tlabel{cursor:text;border-radius:6px}
+.tlabel:hover{background:var(--line-soft)}
+.ttext:has(.tinput){display:flex;align-items:center;gap:4px}
+.tinput{flex:1;min-width:0;min-height:36px;padding:4px 8px;font-size:16px;text-decoration:none}
+.tmeta{flex:none;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.tdel{flex:none;width:40px;height:40px;border:0;background:transparent;color:var(--ink-soft);border-radius:10px;font-size:20px;line-height:1;cursor:pointer}
+.tdel[data-armed]{color:var(--danger);font-size:13px;width:auto;padding:0 8px}
+.todo-add{display:flex;gap:8px}
+.ntodos{display:grid;gap:2px;margin-top:8px}
+.todo-add input{flex:1;min-width:0}
+.todo-donelink{justify-self:start;padding-left:0}
+.todo-card{width:min(640px,100%)}
+.todo-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#keyHome:focus{outline:none}
+.keys-card h2{margin:0;font-size:20px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0;align-items:center}
+.keys dt{white-space:nowrap;color:var(--ink-soft)}
+.keys dd{margin:0}
+kbd{display:inline-block;min-width:26px;padding:2px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;text-align:center}
+.tday{margin:14px 0 2px;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.tday::first-letter{text-transform:uppercase}
+.tday.late{color:var(--danger)}
+.tfolder{margin:14px 0 2px;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.tfolder:first-child{margin-top:0}
+.tstu{border:0;background:transparent;padding:6px 0 0;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.twho{display:inline;border:0;background:transparent;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.todo.done .twho{color:var(--ink-soft)}
+.tempty{color:var(--ink-soft);margin:8px 0}
+.fbody{padding-left:14px;display:flex;flex-direction:column;gap:2px}
+.empty-folder{font-size:13px;color:var(--ink-soft);padding:4px 12px 8px}
+@media (max-width: 1000px){
+  main{padding:8px 24px 40px}
+}
+@media (max-width: 700px){
+  .app{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:1px solid var(--line);padding:16px;position:static;height:auto}
+  .status{margin-top:0}
+  main{padding:8px 16px 40px}
+  .name{font-size:22px}
+}
+.rec{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;width:64px;height:64px;border:0;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.modal{position:fixed;inset:0;z-index:45;background:rgba(10,12,18,.45);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.modal-card{background:var(--surface);color:var(--ink);border-radius:18px;padding:22px;width:min(540px,100%);max-height:100%;overflow:auto;display:grid;gap:14px}
+.modal-card h2{margin:0;font-size:20px;font-weight:600}
+.modal-card p{margin:0}
+.clock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}
+.clock[hidden]{display:none}
+.clock-slot{font-size:clamp(24px,4vw,40px);color:var(--ink-soft);font-variant-numeric:tabular-nums;min-height:1.2em}
+.namebox{display:grid;min-width:0;margin-right:8px}
+.namebox .name{margin:0 2px}
+.namerow{display:flex;align-items:center;gap:4px;min-width:0}
+.namerow .name{flex:none;width:160px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.when-slot{border:0;border-left:1px solid var(--line);border-radius:0 10px 10px 0;background:transparent;color:var(--ink);padding:0 14px;min-height:42px;font-size:16px;cursor:pointer;font-variant-numeric:tabular-nums}
+.when-slot.unset{color:var(--ink-soft);font-size:14px}
+.when-slot[aria-expanded="true"]{background:var(--line-soft)}
+.slotpanel{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:-6px 0 16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.slotpanel[hidden]{display:none}
+.slotpanel label{display:grid;gap:4px;font-size:13px;color:var(--ink-soft)}
+.slotpanel .panel-actions{margin-left:auto}
+.lessonbar>.when{margin-left:auto}
+@media (min-width: 1000px){
+  .lessonbar{flex-wrap:nowrap;column-gap:8px}
+  .when-slot{padding:0 10px}
+  .lessonbar>*{flex:none}
+  .namebox .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .namerow .name{width:94px;font-size:24px}
+}
+@container (min-width: 900px){.namerow .name{width:190px}}
+.dayoff-btn.on{border-color:var(--danger);color:var(--danger)}
+.dayoff-text{flex-basis:100%;margin:0;line-height:1.5}
+.dayoff-reason{flex:1 1 240px}
+.dayoff-reason[hidden]{display:none}
+.clock-time{font-size:min(30vw,48vh);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.clock-stop{margin-top:20px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:14px 30px;min-height:56px;font-size:18px;font-weight:600;cursor:pointer}
+.clock-stop[data-armed]{border-color:var(--danger);color:var(--danger)}
+.side{padding-bottom:96px}
+@media (max-width: 700px){main{padding-bottom:100px}.side{padding-bottom:16px}}
+.app.side-off{grid-template-columns:minmax(0,1fr)}
+.app.side-off .side{display:none}
+.app.side-off main{padding-bottom:110px}
+.sidetoggle{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.body-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px 28px;align-items:start}
+.webcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.webcard-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.webcard h2{font-size:18px;font-weight:600;margin:0}
+.songcard{grid-template-columns:minmax(0,1fr)}
+.song-list{display:grid}
+.tcheck.round span{border-radius:50%}
+.todo.song.done .ttext{text-decoration:none;color:var(--ink-soft)}
+.grip{flex:none;width:22px;min-height:40px;margin-left:-6px;border:0;background:transparent;padding:0;color:var(--ink-soft);display:grid;place-items:center;cursor:grab;touch-action:none;opacity:.6}
+.grip:hover,.grip:focus-visible{opacity:1}
+.song.dragging{background:var(--line-soft);border-radius:10px;opacity:.85}
+.song.dragging .grip{cursor:grabbing;opacity:1}
+.song-empty{color:var(--ink-soft);font-size:14px;margin:0}
+
+.compose-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.compose-foot #cancelLesson,.compose-foot #dirty{margin-left:auto}
+.compose-foot #dirty:not([hidden])~#cancelLesson,.compose-foot #dirty:not([hidden])~.save,.compose-foot #cancelLesson:not([hidden])~.save{margin-left:0}
+.compose{container-type:inline-size}
+#noteText{min-height:0;resize:none;overflow:hidden;flex:1 1 auto}
+.note-wrap{position:relative;display:flex;flex:1 1 auto;min-height:0}
+
+
+
+#undoOff{margin-left:0}
+.foot-link{padding:8px 10px;margin-left:-10px;font-size:14px}
+.foot-link+.foot-link,#statusChips .foot-link{margin-left:0}
+.foot-link[aria-expanded="true"]{color:var(--ink)}
+#statusChips .foot-link[aria-pressed="true"]{color:var(--danger);font-weight:600}
+.plan-hint{margin:0 0 -4px;font-size:13px;font-weight:600;color:var(--brass-ink)}
+.plan-hint::first-letter{text-transform:uppercase}
+.plan-hint.off{color:var(--danger)}
+.compose.blocked .note-wrap{opacity:.45}
+.compose.blocked #noteText{cursor:not-allowed}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.dash{display:grid;gap:16px;max-width:760px}
+.dash[hidden]{display:none}
+.dash-head h2{margin:6px 0 2px;font-size:26px;font-weight:700;letter-spacing:-.015em}
+.dash-sub{margin:0;color:var(--ink-soft)}
+.dash-sub::first-letter{text-transform:uppercase}
+.dash-cards{display:grid;gap:16px}
+.dash-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.dash-card[hidden]{display:none}
+.dash-card h3{margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px}
+.dash-card .tcount{margin-left:0}
+.dash-text{margin:0;line-height:1.5}
+.dash-names{display:flex;flex-wrap:wrap;gap:8px}
+.dash-chip{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);padding:6px 14px;min-height:40px;font:inherit;font-size:15px;cursor:pointer}
+.dash-chip:hover{border-color:var(--ink-soft)}
+.dash-chip small{color:var(--ink-soft);margin-right:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.dash-ok{margin:0;color:var(--ink-soft)}
+.quiet-list{display:grid;gap:8px}
+.quiet-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.dash-card .quiet-done{min-height:40px;padding:4px 14px;border-radius:999px;font-size:13px}
+.backup-actions{display:flex;flex-wrap:wrap;gap:8px}
+.restore-confirm{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.restore-confirm[hidden]{display:none}
+#backupMsg.ok{color:var(--ink-soft)}
+.dash-card.remind{border-color:var(--brass)}
+.dash-card .link{justify-self:start;padding-left:0}
+.todo-btn[aria-pressed="true"]{border-color:var(--brass);background:var(--brass-soft)}
+@container (max-width: 720px){.body-grid{grid-template-columns:minmax(0,1fr)}}
+.lessonbar{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px}
+.barrow{display:flex;align-items:center;gap:10px;min-width:0}
+.barrow .namebox{flex:0 1 auto;min-width:0;margin-right:auto}
+.namerow .name{width:auto;max-width:100%;text-align:left;font-size:24px}
+.barrow .when-slot{flex:none;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:44px;font-size:15px}
+.barrow .dayoff-btn{flex:none}
+.strip-row{display:flex;align-items:center;gap:8px;min-width:0}
+.strip{position:relative;flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:2px;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.sc{flex:none;position:relative;display:grid;justify-items:center;align-content:center;min-width:66px;min-height:52px;padding:4px 10px 7px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;line-height:1.2;cursor:pointer}
+.sc .ln{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc .ln svg{flex:none;width:12px;height:12px}
+.sc .ld{font-size:14px;font-weight:600;white-space:nowrap}
+.sc.st-saved .ln{color:var(--brass-ink);font-weight:600}
+.sc.st-plan .ln{color:var(--brass-ink)}
+.sc.st-off .ld{text-decoration:line-through;color:var(--ink-soft)}
+.sc.st-off .ln,.sc.st-abs .ln{color:var(--danger)}
+.sc.st-free{border-style:dotted;color:var(--ink-soft)}
+.sc.today{border-color:var(--ink)}
+.sc[aria-current="true"]{background:var(--ink);border:1px solid var(--ink);color:var(--surface)}
+.sc[aria-current="true"] .ln,.sc[aria-current="true"] .ld{color:var(--surface)}
+.sc.add{min-width:52px;font-size:22px;font-weight:400;color:var(--ink-soft);border-style:dashed}
+.strip-empty{align-self:center;font-size:14px;color:var(--ink-soft);padding:0 6px;white-space:nowrap}
+.lessonbar .calbtn{position:relative;flex:none;width:52px;height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.calbtn input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0;cursor:pointer}
+#lesPanel .panel-actions{flex-wrap:wrap;justify-content:flex-start;margin-left:0}
+#lesPanel .btn,#lesPanel .ghost{white-space:nowrap}
+input[type=number]{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:90px}
+.seg-row{flex-basis:100%}
+.seg{display:flex;width:min(420px,100%);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--ink-soft);padding:8px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:600}
+.rh-fields{display:contents}
+.dash{display:flex;flex-direction:column;min-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.dash-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:13px;color:var(--ink-soft);margin-top:auto;padding-top:8px}
+.dash-foot .link{min-height:36px;padding:4px 8px;font-size:13px}
+.dash-foot .restore-confirm,.dash-foot .err-msg{flex-basis:100%}
+.dash-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:72px 16px 48px;color:var(--ink-soft)}
+.dash-empty svg{width:56px;height:56px;color:var(--brass)}
+.dash-empty-t{margin:4px 0 0;font-size:22px;font-weight:700;color:var(--ink)}
+.dash-empty-s{margin:0}
+.ghead{display:block;width:100%;border:0;background:transparent;text-align:left;padding:6px 12px 2px 14px;min-height:30px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;border-radius:8px}
+.ghead:hover{background:var(--line-soft);color:var(--ink)}
+.ghead[aria-current="true"]{background:var(--brass-soft);color:var(--brass-ink)}
+.gmembers{font-size:14px;color:var(--ink-soft);margin:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcompose{max-width:900px}
+#gText{min-height:96px;resize:none;overflow:hidden}
+.grows{display:grid;gap:6px}
+.grow{display:grid;grid-template-columns:minmax(110px,180px) auto minmax(0,1fr);align-items:center;gap:8px;min-height:44px}
+.grow .gname{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);text-align:left;padding:6px 0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow .gabs{margin-left:0}
+.grow .gabs[aria-pressed="true"]{color:var(--danger);font-weight:600}
+.grow.off .gname{color:var(--ink-soft)}
+.grow .gpers{min-width:0}
+.grow.off .gpers{opacity:.45}
+.gcompose #gDirty{margin-left:auto}
+.gcompose #gDirty:not([hidden])~.save{margin-left:0}
+@media (max-width:700px){.grow{grid-template-columns:1fr auto}.grow .gpers{grid-column:1/-1}}
+.subhead{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px 2px;border:0;background:transparent;font:inherit;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-soft);text-align:left}
+.subhead .count{font-weight:400;letter-spacing:0;text-transform:none}
+button.subhead{min-height:36px;border-radius:8px;cursor:pointer}
+button.subhead:hover{background:var(--line-soft);color:var(--ink)}
+button.subhead[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.stu.stopped .sname{color:var(--ink-soft)}
+.foldset{align-self:flex-start;font-size:13px;min-height:36px;padding:4px 12px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--ink)}
+#folderHint{margin:0}
+.fhrow{display:flex;align-items:center;gap:4px}
+.fhrow .fhead{flex:1;min-width:0}
+.fyear{flex:none;width:auto;min-height:34px;padding:2px 8px;font-size:13px;font-weight:600;border-radius:999px}
+.slotnote{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;font-size:14px;color:var(--ink-soft)}
+.slotnote .link{min-height:36px;padding:4px 8px;font-size:14px}
+.fm-card{width:min(520px,100%)}
+.fm-card label:not(.chk){display:grid;gap:4px;font-size:13px;color:var(--ink-soft)}
+.fm-card input[type=text],.fm-card input[type=date],.fm-card input[type=number],.fm-card select{width:100%;min-width:0}
+.fm-sec{display:grid;gap:10px}
+.fm-sec+.fm-sec{border-top:1px solid var(--line);padding-top:14px}
+.fm-sec h3{margin:0;font-size:17px;font-weight:600}
+.fm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fm-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fm-spacer{flex:1}
+#folderDelete[data-armed]{color:var(--danger)}
+#fRhCarry{justify-self:start;padding-left:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+body.signed-out .app,body.signed-out .rec{display:none!important}
+.login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(360px,100%);display:grid;gap:14px}
+.login-card h1{margin:0;font-size:20px;font-weight:700}
+.login-card label{display:grid;gap:4px;font-size:14px;color:var(--ink-soft)}
+.login-card input{width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="signed-out">
+<div class="login" id="login">
+  <p id="loginWait">Verbinden…</p>
+  <form class="login-card" id="loginForm" hidden>
+    <h1>Lesweb</h1>
+    <label>E-mail<input type="email" id="loginEmail" autocomplete="username" required></label>
+    <label>Wachtwoord<input type="password" id="loginPass" autocomplete="current-password" required></label>
+    <button class="btn" type="submit" id="loginGo">Inloggen</button>
+    <p class="err-msg" id="loginErr" role="alert" hidden></p>
+  </form>
+</div>
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="side-head">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,2 23.5,9.5 19.5,22.5 6.5,22.5 2.5,9.5" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><polygon points="13,8 17.5,11.5 15.5,17.5 9,16.5 8,11" fill="var(--brass)"/></svg>
+      <h1>Lesweb</h1>
+    </div>
+    
+    </div>
+    <form class="panel" id="addForm" autocomplete="off" hidden>
+      <input type="text" id="addName" placeholder="Naam" aria-label="Naam nieuwe leerling" maxlength="60">
+      <select id="addFolder" aria-label="Map" hidden></select>
+      <div class="panel-actions"><button class="link" type="button" id="addCancel">Annuleren</button><button class="btn" type="submit">Toevoegen</button></div>
+    </form>
+    
+    
+    <button class="todo-btn" id="dashBtn" type="button" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Overzicht<span class="tcount" id="todoCount"></span></button>
+    <nav class="stu-list" id="stuList" aria-label="Leerlingen"></nav>
+    <div class="side-foot">
+      <div class="side-actions">
+        <button class="link" id="addToggle" type="button" aria-expanded="false" aria-controls="addForm" title="Leerling toevoegen. In een schooljaarmap komt de leerling in het schooljaar dat die map toont. In een doorlopende map is er geen schooljaar: de reeks start wanneer je een lesmoment instelt."><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 5v4M11 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Nieuwe leerling</button>
+        <button class="link" id="newFolderBtn" type="button" aria-haspopup="dialog" title="Map maken: per schooljaar (eigen leerlingen en ritme per jaar) of doorlopend (geen schooljaar)."><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v4M6 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Nieuwe map</button>
+        
+        <button class="link" id="stopStu" type="button" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> <span>Leerling stoppen</span></button>
+        <button class="link" id="removeStu" type="button" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> <span>Leerling verwijderen</span></button>
+        <button class="link" id="logoutBtn" type="button">Uitloggen</button>
+      </div>
+      <div class="status" id="status" role="status">Verbinden…</div>
+    </div>
+  </aside>
+  <main id="keyHome" tabindex="-1">
+    <div class="wrap">
+      <p class="empty" id="empty">Je leerlingen worden geladen…</p>
+      <section class="dash" id="dash" aria-labelledby="dashTitle" hidden>
+        <div class="dash-head"><h2 id="dashTitle">Overzicht</h2><p class="dash-sub" id="dashSub"></p></div>
+        <div class="dash-cards" id="dashBody"></div>
+        <div class="dash-card" id="dashTodos" hidden>
+          <h3>To-do's <span class="tcount" id="dashTodoCount"></span></h3>
+          <div id="todoAll"></div>
+          <button class="link todo-donelink" id="todoAllDoneToggle" type="button" aria-expanded="false"></button>
+          <div id="todoAllDone" hidden></div>
+        </div>
+        <div class="dash-foot" id="dashBackup">
+          <span id="backupInfo"></span><button class="link" type="button" data-backup-save>Downloaden</button><button class="link" type="button" id="restoreBtn">Terugzetten</button>
+          <div class="restore-confirm" id="restoreConfirm" hidden><p class="dash-text" id="restoreText"></p><div class="backup-actions"><button class="btn" type="button" id="restoreGo">Terugzetten</button><button class="ghost" type="button" id="restoreCancel">Annuleren</button></div></div>
+          <p class="err-msg" id="backupMsg" hidden></p>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        </div>
+      </section>
+      <section id="gview" hidden>
+        <div class="lessonbar">
+          <div class="barrow">
+            <div class="namebox"><div class="namerow"><h2 class="name" id="gName"></h2></div><span class="gmembers" id="gMembers"></span></div>
+            <button class="ghost" id="gClose" type="button">Sluiten</button>
+          </div>
+          <div class="strip-row"><div class="strip" id="gStrip" aria-label="Groepslessen"></div></div>
+        </div>
+        <div class="body-grid">
+        <div class="compose gcompose">
+          <p class="plan-hint" id="gHint"></p>
+          <textarea id="gText" rows="3" aria-label="Gedeelde notitie"></textarea>
+          
+          <div class="grows" id="gRows"></div>
+          <div class="compose-foot"><span class="dirty" id="gDirty" hidden>Niet opgeslagen</span><button class="btn save" id="gSave" type="button">Les opslaan</button></div>
+          <p class="err-msg" id="gErr" hidden></p>
+        </div>
+        <aside class="webcard songcard" aria-label="Nummers van de groep">
+          <div class="webcard-head"><h2>Nummers</h2><span class="small">voor de hele groep</span></div>
+          <div class="todo-add"><input type="text" id="gSongInput" placeholder="Titel" aria-label="Nieuw nummer voor de groep" maxlength="120" list="songSuggest" enterkeyhint="done" autocomplete="off"><button class="ghost" type="button" id="gSongAdd">Toevoegen</button></div>
+          <div class="song-list" id="gSongList"></div>
+        </aside>
+        </div>
+      </section>
+      <section id="view" hidden>
+        <div class="lessonbar" id="lessonbar">
+          <div class="barrow">
+            <button class="sidetoggle" id="sideToggle" type="button" aria-controls="side" aria-expanded="true" aria-label="Leerlingen verbergen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 4v16" stroke="currentColor" stroke-width="2"/></svg></button>
+            <div class="namebox"><div class="namerow"><h2 class="name" id="studentName"></h2></div></div>
+            <button class="ghost" id="groupBtn" type="button" hidden>Groepsles</button>
+            <button class="when-slot" id="slotBtn" type="button" aria-expanded="false" aria-controls="slotPanel"></button>
+            <button class="ghost dayoff-btn" id="dayOffBtn" type="button" hidden aria-expanded="false" aria-controls="dayOffPanel">Geen les</button>
+          </div>
+          <div class="strip-row">
+            <div class="strip" id="strip" aria-label="Lessen"></div>
+            <label class="calbtn" hidden title="Naar een datum"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="date" id="lessonDate" aria-label="Naar een datum"></label>
+          </div>
+        </div>
+        <div class="slotpanel" id="lesPanel" hidden></div>
+        <div class="slotpanel" id="slotPanel" hidden>
+          <div class="seg-row" id="rhModeRow"><div class="seg" id="rhMode" role="group" aria-label="Soort lessen"><button type="button" data-mode="periodic" aria-pressed="true">Periodieke lessen</button><button type="button" data-mode="loose" aria-pressed="false">Losse lessen</button></div></div>
+          <div class="rh-fields" id="rhPeriodic">
+          <label>Dag<select id="slotDay"><option value="1">maandag</option><option value="2">dinsdag</option><option value="3">woensdag</option><option value="4">donderdag</option><option value="5">vrijdag</option><option value="6">zaterdag</option><option value="0">zondag</option></select></label>
+          <label>Van<input type="time" id="slotFrom"></label>
+          <label>Tot<input type="time" id="slotTo"></label>
+          <label id="rhFreqWrap">Ritme<select id="rhFreq"><option value="week">Elke week</option><option value="2week">Om de twee weken</option></select></label>
+          <label id="rhStartWrap">Eerste les<input type="date" id="rhStart"></label>
+          <label id="rhEndWrap">Einde<select id="rhEnd"><option value="year">Einde schooljaar</option><option value="count">Aantal lessen</option><option value="date">Op datum</option></select></label>
+          <label id="rhCountWrap">Aantal<input type="number" id="rhCount" min="1" max="99" inputmode="numeric"></label>
+          <label id="rhDateWrap">Laatste les<input type="date" id="rhDate"></label>
+          
+          </div>
+          <div class="slotnote" id="slotNote" hidden><span id="slotNoteText"></span><button class="link" type="button" id="slotNoteReset" hidden>Mapritme gebruiken</button><button class="link" type="button" id="slotNoteGo">Map instellen</button></div>
+          <div class="panel-actions"><button class="link" type="button" id="slotClear">Wissen</button><button class="btn" type="button" id="slotSave">Bewaren</button></div>
+          <p class="err-msg" id="slotErr" hidden style="flex-basis:100%"></p>
+        </div>
+        <div class="slotpanel" id="dayOffPanel" hidden>
+          <p class="dayoff-text" id="dayOffText"></p>
+          <label class="dayoff-reason" id="dayOffReasonWrap">Reden<input type="text" id="dayOffReason" placeholder="bv. herfstvakantie of ziek"></label>
+          <div class="panel-actions"><button class="link" type="button" id="dayOffUndo" hidden>Ongedaan maken</button><button class="link" type="button" id="dayOffClose">Sluiten</button><button class="btn" type="button" id="dayOffGo">Bevestigen</button></div>
+        </div>
+        <div class="body-grid">
+          <div class="compose">
+            
+            <p class="plan-hint" id="planHint" hidden></p>
+            <div class="note-wrap"><textarea id="noteText" rows="3" placeholder="Waaraan gewerkt, wat viel op, wat is de volgende stap?" aria-label="Lesnotitie"></textarea></div>
+            
+            
+            
+            <div class="todo-sec" id="todoNextSec" hidden>
+              <div class="todo-list" id="todoNextList"></div>
+              <div class="todo-add" id="todoAddRow" hidden><input type="text" id="todoInput" placeholder="To-do voor volgende les" aria-label="Nieuwe to-do voor volgende les" maxlength="200" enterkeyhint="done"><button class="ghost" id="todoAdd" type="button">Toevoegen</button></div>
+              <button class="link todo-donelink" id="todoDoneToggle" type="button" aria-expanded="false" hidden></button>
+              <div class="todo-list" id="todoDoneList" hidden></div>
+            </div>
+                        <div class="compose-foot">
+              <button class="link foot-link" id="todoOpen" type="button" aria-expanded="false" aria-controls="todoAddRow">+ To-do</button>
+              <button class="link foot-link" id="undoOff" type="button" hidden></button>
+              <span class="dirty" id="dirty" hidden>Niet opgeslagen</span>
+              <button class="ghost" id="cancelLesson" type="button" hidden>Annuleren</button>
+              <button class="btn save" id="saveLesson" type="button">Les opslaan</button>
+            </div>
+            <p class="err-msg" id="saveErr" hidden></p>
+          </div>
+        <aside class="webcard songcard" aria-label="Nummers">
+          <div class="webcard-head"><h2>Nummers</h2><span class="small" id="songShared" hidden>gedeeld met de groep</span></div>
+          <div class="todo-add"><input type="text" id="songInput" placeholder="Titel" aria-label="Nieuw nummer" maxlength="120" list="songSuggest" enterkeyhint="done" autocomplete="off"><button class="ghost" type="button" id="songAdd">Toevoegen</button></div>
+          <div class="song-list" id="songList"></div>
+          <datalist id="songSuggest"></datalist>
+        </aside>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="modal" id="keysModal" role="dialog" aria-modal="true" aria-labelledby="keysTitle" hidden>
+  <div class="modal-card keys-card">
+    <div class="todo-head"><h2 id="keysTitle">Sneltoetsen</h2><button class="link" id="keysClose" type="button">Sluiten</button></div>
+    <dl class="keys">
+      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Vorige / volgende leerling</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Vorige / volgende les</dd>
+      <dt><kbd>V</kbd></dt><dd>Naar de volgende les</dd>
+      <dt><kbd>N</kbd></dt><dd>Naar het tekstveld</dd>
+      
+      <dt><kbd>T</kbd></dt><dd>To-do toevoegen</dd>
+      
+      <dt><kbd>⌘</kbd> <kbd>Enter</kbd></dt><dd>Les opslaan, ook tijdens het typen</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Uit het tekstveld, of venster sluiten</dd>
+      
+      <dt><kbd>O</kbd></dt><dd>Overzicht</dd>
+      <dt><kbd>K</kbd></dt><dd>Klok</dd>
+      <dt><kbd>?</kbd></dt><dd>Dit overzicht</dd>
+    </dl>
+  </div>
+</div>
+<div class="modal" id="folderModal" role="dialog" aria-modal="true" aria-labelledby="fmTitle" hidden>
+  <form class="modal-card fm-card" id="folderForm" autocomplete="off">
+    <div class="todo-head"><h2 id="fmTitle">Nieuwe map</h2><button class="link" id="fmClose" type="button">Sluiten</button></div>
+    <div class="fm-sec">
+      <label>Naam<input type="text" id="folderName" aria-label="Naam van de map" maxlength="40"></label>
+      <div class="seg" id="folderKind" role="group" aria-label="Soort map"><button type="button" data-kind="year" aria-pressed="true">Schooljaar</button><button type="button" data-kind="open" aria-pressed="false">Doorlopend</button></div>
+      <p class="small" id="folderHint"></p>
+      <label class="chk"><input type="checkbox" id="folderHol" checked>Vakanties doorstrepen</label>
+    </div>
+    <div class="fm-sec" id="fmRhythm">
+      <h3 id="fmYearTitle"></h3>
+      <div class="fm-fields">
+        <label>Ritme<select id="fRhFreq"><option value="week">Elke week</option><option value="2week">Om de twee weken</option></select></label>
+        <label>Eerste les<input type="date" id="fRhStart"></label>
+        <label>Einde<select id="fRhEnd"><option value="year">Einde schooljaar</option><option value="count">Aantal lessen</option><option value="date">Op datum</option></select></label>
+        <label id="fRhCountWrap">Aantal<input type="number" id="fRhCount" min="1" max="99" inputmode="numeric"></label>
+        <label id="fRhDateWrap">Laatste les<input type="date" id="fRhDate"></label>
+      </div>
+      <p class="small">Dag en uur stel je per leerling in. Eerste les leeg laten: vanaf het begin van het schooljaar.</p>
+      <button class="link" type="button" id="fRhCarry" hidden></button>
+    </div>
+    <p class="err-msg" id="fmErr" hidden></p>
+    <div class="fm-foot"><button class="link" type="button" id="folderDelete" hidden>Map verwijderen</button><span class="fm-spacer"></span><button class="ghost" type="button" id="folderCancel">Annuleren</button><button class="btn" type="submit" id="folderGo">Maken</button></div>
+  </form>
+</div>
+<button class="rec" id="recBtn" type="button" aria-label="Lesklok openen"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="clock" id="clock" role="dialog" aria-modal="true" aria-label="Lesklok" hidden>
+  <div class="clock-time" id="recTime">--:--</div>
+  <div class="clock-slot" id="clockSlot"></div>
+  <button class="clock-stop" id="clockStop" type="button">Klok sluiten</button>
+</div>
+<script>
+const PILLARS=[["sound","Klank","Volle, stabiele toon, plus dynamiek en articulatie"],["technique","Techniek","Controle over adem, embouchure, vingers en houding"],["rhythm","Ritme","Stabiele puls, onderverdelen, noten precies op hun plek"],["reading","Notenlezen","Bladmuziek omzetten in noten en ritmes, in een vast tempo"],["ear","Gehoor","Toonhoogte en ritme horen en zelf terugvinden"],["improvisation","Improvisatie","Ter plekke je eigen muzikale keuzes maken"]];
+const LABEL=Object.fromEntries(PILLARS.map(([k,l])=>[k,l]));
+const ALL_KEYS=Object.keys(LABEL);
+const LS_KEY="lesson-web-v1",LS_FOLDERS="lesson-web-folders-v1";
+let lastBackup=0;
+const CHEV='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let students=new Map(),folders=[],selectedId=null,mode="loading",col=null,metaRef=null,statusErr="",lessonDate=today();
+/* Folders start collapsed every time the app opens */
+const openF=new Set(),stoppedOpen=new Set(),cYear=new Map();
+const drafts=new Map();
+let groupOpen=null;const gdrafts=new Map();
+/* Signed-in user and the writes that are still on their way to the server */
+let uid="",pending=0,slow=false,slowTimer=null,fromCache=false,metaWriting=0,metaFailed=false;
+const writing={},failed=new Set();
+const $=id=>document.getElementById(id);
+
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function parseIso(iso){const p=String(iso||"").split("-").map(Number);return p.length===3&&!p.some(isNaN)?new Date(p[0],p[1]-1,p[2]):null}
+function fmtDate(iso){const d=parseIso(iso);return d?d.toLocaleDateString("nl-BE",{day:"numeric",month:"short",year:"numeric"}):(iso||"")}
+function fmtShort(iso){const d=parseIso(iso);if(!d)return iso||"";const o={day:"numeric",month:"short"};if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";return d.toLocaleDateString("nl-BE",o)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function byName(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:"base",numeric:true})}
+function pillarsFor(){return PILLARS}
+function emptyScores(){const o={};ALL_KEYS.forEach(k=>o[k]=0);return o}
+function cleanScores(s){const o=emptyScores();if(s)ALL_KEYS.forEach(k=>{const v=Number(s[k]);o[k]=v>=0&&v<=5?Math.round(v):0});return o}
+const KNOWN=["id","name","folder","slot","years","createdAt","scores","history","notes","todos","songs","stopped"];
+function normSong(x){const o={...x,id:String(x.id),title:String(x.title||""),from:String(x.from||""),done:!!x.done,createdAt:x.createdAt||0};if(o.done)o.doneOn=String(x.doneOn||x.from||"");else delete o.doneOn;return o}
+/* Every school year has its own student list, lesson times and folders */
+const LEGACY_YEAR="2026-2027",YEAR_RE=/^\d{4}-\d{4}$/,ISO_RE=/^\d{4}-\d{2}-\d{2}$/;
+function normRhythm(x){if(!x||typeof x!=="object")return null;const iso=v=>ISO_RE.test(v||"")?v:"";
+  return{freq:["week","2week","loose"].includes(x.freq)?x.freq:"week",start:iso(x.start),endType:["year","count","date"].includes(x.endType)?x.endType:"year",count:Math.max(0,Math.min(99,parseInt(x.count,10)||0)),end:iso(x.end)}}
+function yearExtras(e,o){const r=normRhythm(e.rhythm);if(r)o.rhythm=r;
+  if(Array.isArray(e.extra)){const x=e.extra.filter(v=>ISO_RE.test(v));if(x.length)o.extra=[...new Set(x)].sort()}
+  if(Array.isArray(e.keep)){const x=e.keep.filter(v=>ISO_RE.test(v));if(x.length)o.keep=[...new Set(x)].sort()}
+  if(e.moves&&typeof e.moves==="object"){const m={};for(const k in e.moves)if(ISO_RE.test(k)&&ISO_RE.test(e.moves[k]))m[k]=e.moves[k];if(Object.keys(m).length)o.moves=m}
+  if(e.times&&typeof e.times==="object"){const m={},ok=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"");for(const k in e.times){const v=e.times[k]||{};if(ISO_RE.test(k)&&ok(v.from)&&ok(v.to)&&v.to>v.from)m[k]={from:v.from,to:v.to}}if(Object.keys(m).length)o.times=m}
+  return o}
+let viewYear=null,selYear=null;
+/* A student in a Doorlopend folder has no school year: everything lives in one entry, years.open */
+function isOpen(s){return!!(s&&s.years&&s.years.open)}
+function ykey(s,yr){return isOpen(s)?"open":(yr||viewYear)}
+function boundsOf(s,yr){return isOpen(s)?["1900-01-01","2999-12-31"]:yearBounds(yr||viewYear)}
+/* viewYear is the school year of the selected student. Every Schooljaar folder shows its own year (cYear); Overzicht and the clock always use the current one. */
+function hasYear(s,y){return isOpen(s)||!!(s&&s.years&&s.years[y])}
+function withYear(y,fn){const p=viewYear;viewYear=y;try{return fn()}finally{viewYear=p}}
+function ctxYear(cid){return cYear.get(cid||"")||schoolYear(today())}
+function folderIn(s,yr){const e=s.years[isOpen(s)?"open":yr];return e&&e.folder||null}
+function yearFolderOf(s){const e=s&&s.years&&s.years[ykey(s)],f=e&&e.folder&&folders.find(x=>x.id===e.folder);return f&&f.kind==="year"?f:null}
+function pickYear(s,yr){if(!s||isOpen(s))return viewYear;if(yr&&s.years[yr])return yr;if(s.years[viewYear])return viewYear;const c=schoolYear(today());if(s.years[c])return c;const k=Object.keys(s.years).filter(y=>YEAR_RE.test(y)).sort();return k[k.length-1]||viewYear}
+function fixCtx(){const s=current();if(s&&!isOpen(s)&&!s.years[viewYear])viewYear=selYear=pickYear(s,null)}
+function yearChoices(sel){const c=schoolYear(today()),set=new Set([c,yearShift(c,1),sel]);students.forEach(s=>Object.keys(s.years).forEach(y=>{if(YEAR_RE.test(y))set.add(y)}));return[...set].sort()}
+function yearShort(yr){return yr.slice(2,4)+"\u2060–\u2060"+yr.slice(7,9)}
+function yearShift(yr,n){const a=+yr.slice(0,4)+n;return a+"-"+(a+1)}
+function yearBounds(yr){const a=+yr.slice(0,4);return[a+"-09-01",(a+1)+"-08-31"]}
+function normYears(d){const o={};
+  if(d.years&&typeof d.years==="object"){for(const k in d.years)if(YEAR_RE.test(k)||k==="open"){const e=d.years[k]||{};o[k]=yearExtras(e,{folder:typeof e.folder==="string"&&e.folder?e.folder:null,slot:normSlot(e.slot)})}}
+  else o[LEGACY_YEAR]={folder:typeof d.folder==="string"&&d.folder?d.folder:null,slot:normSlot(d.slot)};
+  return o}
+function yearProps(o){const ent=t=>{const k=ykey(t);return t.years[k]||(t.years[k]={folder:null,slot:null})};
+  Object.defineProperty(o,"folder",{get(){const e=this.years[ykey(this)];return e&&e.folder||null},set(v){ent(this).folder=v||null},enumerable:false,configurable:true});
+  Object.defineProperty(o,"slot",{get(){const e=this.years[ykey(this)];return e&&e.slot||null},set(v){ent(this).slot=v||null},enumerable:false,configurable:true});
+  return o}
+function inYear(s){return!!(s&&s.years&&(s.years.open||s.years[viewYear]))}
+function yearFolders(){return[...folders]}
+function normTodo(t){const o={...t,id:String(t.id),text:String(t.text||""),due:String(t.due||""),done:!!t.done,createdAt:t.createdAt||0};if(!o.done)delete o.doneAt;return o}
+const STATUS={cancelled:"Ging niet door",absent:"Afwezig"};
+function extras(d,known){const o={};for(const k in d)if(!known.includes(k))o[k]=d[k];return o}
+function normNote(n){const o={...n,id:String(n.id),date:String(n.date||""),text:String(n.text||""),pillars:Array.isArray(n.pillars)?n.pillars.filter(p=>LABEL[p]):[],createdAt:n.createdAt||0};
+  if(STATUS[n.status]){o.status=n.status;o.reason=String(n.reason||"")}else{delete o.status;delete o.reason}return o}
+function normalize(id,d){d=d||{};return yearProps({...extras(d,KNOWN),...(ISO_RE.test(d.stopped||"")?{stopped:d.stopped}:{}),id,name:String(d.name||"Naamloos"),years:normYears(d),createdAt:d.createdAt||Date.now(),scores:cleanScores(d.scores),
+  history:Array.isArray(d.history)?d.history.filter(h=>h&&h.date).map(h=>({...h,date:String(h.date),scores:cleanScores(h.scores)})):[],
+  notes:Array.isArray(d.notes)?d.notes.filter(n=>n&&n.id).map(normNote):[],
+  todos:Array.isArray(d.todos)?d.todos.filter(t=>t&&t.id).map(normTodo):[],
+  songs:Array.isArray(d.songs)?d.songs.filter(x=>x&&x.id&&x.title).map(normSong):[]})}
+function normFolders(a){return Array.isArray(a)?a.filter(f=>f&&f.id&&f.name).map(f=>{const kind=f.kind==="open"?"open":"year",o={id:String(f.id),name:String(f.name),kind,years:kind==="open"?[]:Array.isArray(f.years)?f.years.filter(y=>YEAR_RE.test(y)):[LEGACY_YEAR],holidays:typeof f.holidays==="boolean"?f.holidays:kind!=="open"};
+  if(f.rhythms&&typeof f.rhythms==="object"){const r={};for(const y in f.rhythms){const n=normRhythm(f.rhythms[y]);if(YEAR_RE.test(y)&&n)r[y]=n}if(Object.keys(r).length)o.rhythms=r}return o}):[]}
+const HHMM=/^([01]\d|2[0-3]):[0-5]\d$/;
+function normSlot(x){if(!x||!HHMM.test(x.from)||!HHMM.test(x.to)||x.to<=x.from)return null;const day=x.day===null||x.day===undefined||x.day===""?null:Number(x.day);return{day:day>=0&&day<=6?day:null,from:x.from,to:x.to}}
+const DAYS=["zo","ma","di","wo","do","vr","za"];
+function slotText(sl){return sl?(sl.day!=null?DAYS[sl.day]+" ":"")+sl.from+" – "+sl.to:""}
+function body(s){const{id,...rest}=s;return{...rest,todos:s.todos||[],songs:s.songs||[],name:s.name,years:s.years,createdAt:s.createdAt,scores:s.scores,history:s.history,notes:s.notes}}
+function startKey(s){return s.slot?(s.slot.day==null?-1:(s.slot.day+6)%7)*1440+mins(s.slot.from):1e9}
+function sorted(){return[...students.values()].filter(inYear).sort((a,b)=>startKey(a)-startKey(b)||byName(a,b))}
+function sortedFolders(){return yearFolders().sort(byName)}
+function current(){return selectedId?students.get(selectedId):null}
+/* One text per lesson date. A lesson is finished once its end time has passed, whether or not anything was saved. */
+function isGroupStudent(s){return lessonGroup(s).length>1}
+/* Without a time, a lesson is over from the next day */
+function isOver(s,date){const t=today();if(date!==t)return date<t;const x=lessonTime(s,date);return!!x&&nowMins()>=mins(x.to)}
+function isFinished(s,date){return isOver(s,date)&&hasLessonOn(s,date)&&!lessonOff(s,date)}
+/* The text of a lesson that doesn't go through moves on to the next lesson that does */
+function textDate(n,s){const moves=isGroupStudent(s)?isOff:skipped;let d=n.date;for(let i=0;i<60&&d&&moves(s,d);i++)d=stepDate(d,1,s);return d===n.date||hasLessonOn(s,d)?d:n.date}
+function groupOthers(s){return lessonGroup(s).filter(x=>x.id!==s.id)}
+function dateNotes(s,date){return s.notes.filter(n=>n.date<=date&&(n.status?n.date===date:textDate(n,s)===date)).sort((a,b)=>a.date===b.date?(a.createdAt||0)-(b.createdAt||0):(a.date<b.date?-1:1))}
+function textNotes(s,date){return dateNotes(s,date).filter(n=>!n.status)}
+function joinText(ns){return ns.map(n=>n.text.trim()).filter(Boolean).join("\n")}
+/* Replace the text of one date. Returns the note that holds it, or null when emptied. */
+function setText(st,date,text,picked){const ns=textNotes(st,date),keep=ns.find(n=>n.date===date)||ns[0];
+  st.notes=st.notes.filter(x=>x===keep||!ns.includes(x));
+  if(!text&&!picked.length){st.notes=st.notes.filter(x=>x!==keep);return null}
+  const n=keep||{id:newId(),createdAt:Date.now()};if(!keep)st.notes.push(n);
+  delete n.planned;n.date=date;n.text=text;n.pillars=picked;n.updatedAt=Date.now();return n}
+/* The text field shows what is saved for the chosen date. Unsaved edits stay with their own date. */
+const stash=new Map();
+function lessonDraft(s,date){const ns=dateNotes(s,date);return{text:joinText(ns),pillars:new Set(ns.flatMap(n=>n.pillars))}}
+function hasDraft(id){if(isDirty(drafts.get(id)))return true;for(const[k,d]of stash)if(k.startsWith(id+"|")&&isDirty(d))return true;return false}
+function draftFor(s){let d=drafts.get(s.id);
+  if(d&&isDirty(d)&&d.date!==lessonDate){stash.set(s.id+"|"+d.date,d);d=null}
+  if(!d||!isDirty(d)){const k=s.id+"|"+lessonDate;if(stash.has(k)){d=stash.get(k);stash.delete(k)}}
+  if(!d||!isDirty(d)){const p=lessonDraft(s,lessonDate);d={date:lessonDate,text:p.text,pillars:new Set(p.pillars),status:"",reason:"",base:{text:p.text,pillars:new Set(p.pillars)}}}
+  drafts.set(s.id,d);return d}
+function sameSet(a,b){return a.size===b.size&&[...a].every(x=>b.has(x))}
+function isDirty(d){if(!d)return false;const b=d.base||{text:"",pillars:new Set()};return d.text.trim()!==b.text.trim()||!sameSet(d.pillars,b.pillars)||!!d.status}
+function isFuture(date){return date>today()}
+
+/* Emergency copy on this device, per account, made only when saving online fails */
+function saveLocal(){try{localStorage.setItem(LS_KEY+":"+uid,JSON.stringify([...students.values()].map(s=>({id:s.id,...body(s)}))));localStorage.setItem(LS_FOLDERS+":"+uid,JSON.stringify(folders))}catch(e){}}
+
+function setStatus(){const el=$("status");let t=statusErr;
+  if(!t&&pending&&(slow||!navigator.onLine))t="Nog niet online opgeslagen. Dit gebeurt zodra er weer internet is.";
+  if(!t&&mode==="cloud"&&(fromCache||!navigator.onLine))t="Offline: dit zijn de laatst bekende gegevens.";
+  el.classList.toggle("err",!!t);el.textContent=t;el.hidden=!t}
+function writeError(e){console.error(e);saveLocal();statusErr=e&&e.code==="resource-exhausted"?"De daglimiet van de opslag is bereikt. Download een back-up bij Overzicht.":"Online opslaan lukte niet. Download een back-up bij Overzicht voor je de pagina herlaadt."}
+function okWrite(){if(!failed.size&&!metaFailed)statusErr=""}
+function track(p,ok,bad){pending++;if(!slowTimer)slowTimer=setTimeout(()=>{slow=true;setStatus()},5000);
+  p.then(ok,bad).finally(()=>{pending--;if(!pending){clearTimeout(slowTimer);slowTimer=null;slow=false}setStatus()});setStatus()}
+/* Drops undefined fields, which Firestore refuses */
+function clean(x){return JSON.parse(JSON.stringify(x))}
+/* Firestore keeps writes in order and holds them on the device until the server has them, so every change is handed over at once */
+function persist(id){
+  if(mode!=="cloud")return;
+  const s=students.get(id);writing[id]=(writing[id]||0)+1;
+  let p;try{p=s?col.doc(id).set(clean(body(s))):col.doc(id).delete()}catch(e){p=Promise.reject(e)}
+  track(p,()=>{writing[id]--;failed.delete(id);okWrite()},e=>{writing[id]--;failed.add(id);writeError(e)});
+}
+function persistMeta(){
+  if(mode!=="cloud")return;
+  metaWriting++;
+  let p;try{p=metaRef.set(clean({folders,lastBackup}))}catch(e){p=Promise.reject(e)}
+  track(p,()=>{metaWriting--;metaFailed=false;okWrite()},e=>{metaWriting--;metaFailed=true;writeError(e)});
+}
+
+
+function slotKey(s){return s.slot&&s.slot.day!=null?s.slot.day+"|"+s.slot.from+"|"+s.slot.to:null}
+/* Students sharing a lesson time (a group) get a thin line along their rows */
+function rowsHtml(list){return list.map((s,i)=>{const k=slotKey(s),pk=i>0?slotKey(list[i-1]):null,nk=i<list.length-1?slotKey(list[i+1]):null;
+  const up=k&&k===pk,down=k&&k===nk;return(down&&!up?`<button class="ghead" type="button" data-group="${esc(k)}" data-year="${viewYear}" aria-current="${!!(groupOpen&&groupOpen.key===k)}">Groepsles</button>`:"")+stuBtn(s,up||down?(up&&down?"grp grp-mid":up?"grp grp-last":"grp grp-first"):"")}).join("")}
+function stuBtn(s,grp){return`<button class="stu${grp?" "+grp:""}${s.stopped?" stopped":""}" type="button" data-id="${esc(s.id)}" data-year="${viewYear}" aria-current="${!dashOpen&&!groupOpen&&s.id===selectedId&&(isOpen(s)||viewYear===selYear)}"><span class="sname">${esc(s.name)}${hasDraft(s.id)?`<span class="udot" title="Niet opgeslagen"></span><span class="sr">, niet opgeslagen</span>`:""}</span>${stuTime(s)}</button>`}
+function lastHeld(s){const L=lessonList(s,viewYear);for(let i=L.length-1;i>=0;i--)if(isFinished(s,L[i].date))return L[i].date;return""}
+/* Loose and stopped private students show when they last had a lesson */
+function stuTime(s){if(isOpen(s)&&(s.stopped||rhythmOf(s,viewYear).freq==="loose")){const l=lastHeld(s);return l?`<span class="stime">laatst ${esc(fmtShort(l))}</span>`:""}
+  return rhythmOf(s,viewYear).freq==="loose"?`<span class="stime">los</span>`:s.slot?`<span class="stime">${esc(slotText(s.slot))}</span>`:""}
+/* A Doorlopend folder: one list, with students who stopped in a collapsed Gestopt list */
+function openFolderHtml(f,items){const act=items.filter(s=>!s.stopped),stop=items.filter(s=>s.stopped);
+  
+  let h=rowsHtml(act);
+  if(stop.length){const o=stoppedOpen.has(f.id);h+=`<button class="subhead" type="button" data-stopped="${esc(f.id)}" aria-expanded="${o}"><span class="chev">${CHEV}</span>Gestopt<span class="count">${stop.length}</span></button>`+(o?rowsHtml(stop):"")}
+  return h}
+/* One box per folder, plus one for students without a folder. Schooljaar boxes have their own school year. */
+function emptyHtml(f,Y){if(mode==="loading")return"";const cid=f?f.id:"",pv=yearShift(Y,-1),isO=!!f&&f.kind==="open",
+  has=!isO&&[...students.values()].some(s=>!isOpen(s)&&s.years[pv]&&(s.years[pv].folder||"")===cid);
+  return`<div class="empty-folder">Nog leeg${has?` <button class="link" type="button" data-copy-year="${pv}" data-copy-folder="${esc(cid)}">Overnemen uit ${yearShort(pv)}</button>`:""}</div>`}
+function boxHtml(f,nf){const cid=f?f.id:"",isO=!!f&&f.kind==="open",Y=ctxYear(cid),fIds=new Set(folders.map(x=>x.id));
+  return withYear(Y,()=>{const items=sorted().filter(s=>f?s.folder===f.id:(!s.folder||!fIds.has(s.folder))),
+    sel=isO?"":`<select class="fyear" data-fyear="${esc(cid)}" aria-label="Schooljaar${f?" van "+esc(f.name):""}">${yearChoices(Y).map(y=>`<option value="${y}"${y===Y?" selected":""}>${yearShort(y)}</option>`).join("")}</select>`;
+    if(!f)return`<div class="folder${items.length||!nf?"":" loose-empty"}" data-drop=""><div class="fhrow"><div class="fhead static">${nf?"Zonder map":"Leerlingen"}</div>${sel}</div><div class="fbody">${items.length?rowsHtml(items):emptyHtml(null,Y)}</div></div>`;
+    const open=openF.has(cid);
+    return`<div class="folder" data-drop="${esc(cid)}"><div class="fhrow"><button class="fhead" type="button" data-folder="${esc(cid)}" aria-expanded="${open}"><span class="chev">${CHEV}</span>${esc(f.name)}<span class="count">${items.length}</span></button>${sel}</div>${open?`<div class="fbody">${items.length?(isO?openFolderHtml(f,items):rowsHtml(items)):emptyHtml(f,Y)}<button class="link foldset" type="button" data-edit-folder="${esc(cid)}">Map instellen</button></div>`:""}</div>`})}
+function folderOptions(sel){return`<option value="">Zonder map</option>`+sortedFolders().map(f=>`<option value="${esc(f.id)}"${f.id===sel?" selected":""}>${esc(f.name)}</option>`).join("")}
+function renderSidebar(){
+  const fs=sortedFolders(),fIds=new Set(fs.map(f=>f.id));
+  
+  
+  let html="";
+  
+  html+=fs.map(f=>boxHtml(f,fs.length)).join("")+boxHtml(null,fs.length);
+    
+  
+    
+  
+  
+  $("stuList").innerHTML=html;
+  const af=$("addFolder"),prev=af.value;af.hidden=!fs.length;af.innerHTML=folderOptions(fIds.has(prev)?prev:null);
+  renderTodoCount();const rb=$("removeStu"),sb=$("stopStu"),cs=current();sb.hidden=!(cs&&isOpen(cs));if(!sb.hidden)sb.querySelector("span").textContent=cs.stopped?"Weer actief maken":"Leerling stoppen";rb.hidden=!cs;
+  if(cs){sb.title=cs.stopped?"Weer actief maken: de leerling komt terug in de lijst. Een vaste leerling begint opnieuw vanaf vandaag.":"Stoppen: de leerling gaat naar Gestopt. Lessen en herinneringen na vandaag verdwijnen. Notities, nummers en to-do's blijven bewaard en je kan de leerling later weer actief maken.";
+    rb.title=isOpen(cs)?"Verwijdert "+cs.name+" helemaal, met alle lessen, notities, nummers en to-do's. Dit kan je niet ongedaan maken.":"Haalt "+cs.name+" uit schooljaar "+yearShort(viewYear)+" en wist de lessen, nummers en afgewerkte to-do's van dat jaar. Andere schooljaren blijven staan. Blijft er niets over, dan verdwijnt de leerling helemaal."}
+  if(rb.dataset.armed&&rb.dataset.armed!==selectedId){delete rb.dataset.armed;rb.querySelector("span").textContent="Leerling verwijderen"}
+}
+
+  
+
+
+  
+function copyYear(from,to,cid){
+  students.forEach(s=>{const e=isOpen(s)?null:s.years[from];if(e&&!s.years[to]&&(e.folder||"")===cid){s.years[to]={folder:e.folder,slot:e.slot?{...e.slot}:null};if(e.rhythm)s.years[to].rhythm=carryRhythm(e.rhythm);persist(s.id)}});
+  const cf=folders.find(f=>f.id===cid);if(cf&&cf.rhythms&&cf.rhythms[from]&&!cf.rhythms[to]){cf.rhythms[to]=carryRhythm(cf.rhythms[from]);persistMeta()}
+  renderAll()}
+function navOrder(){const cur=current(),fid=folderOf(cur);return sorted().filter(s=>folderOf(s)===fid&&(!s.stopped||(cur&&cur.stopped)))}
+function stepStudent(dir){const o=navOrder(),i=o.findIndex(s=>s.id===selectedId),s=o[i+dir];if(i>=0&&s){const d=lessonDate;select(s.id);if(d&&d!==lessonDate&&hasLessonOn(s,d))setLessonDate(d)}}
+function schoolYear(iso){const d=parseIso(iso)||new Date(),y=d.getFullYear();return d.getMonth()>=8?y+"-"+(y+1):(y-1)+"-"+y}
+/* Official start of the Flemish autumn, Christmas and Easter holidays (vlaanderen.be); later years follow the same rules */
+const HOLIDAYS={"2023-2024":["2023-10-30","2023-12-25","2024-04-01"],"2024-2025":["2024-10-28","2024-12-23","2025-04-07"],"2025-2026":["2025-10-27","2025-12-22","2026-04-06"],
+  "2026-2027":["2026-11-02","2026-12-21","2027-03-29"],"2027-2028":["2027-11-01","2027-12-27","2028-04-03"],"2028-2029":["2028-10-30","2028-12-25","2029-04-02"],"2029-2030":["2029-10-29","2029-12-24","2030-04-08"]};
+function mondayNear(y,m,d,weekendForward){const x=new Date(y,m,d),w=x.getDay();if(weekendForward&&(w===6||w===0))x.setDate(d+(w===6?2:1));else if(w===0)x.setDate(d+1);else x.setDate(d-(w-1));return isoOf(x)}
+function easterMonday(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),hh=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-hh-k)%7,m=Math.floor((a+11*hh+22*l)/451),mo=Math.floor((hh+l-7*m+114)/31),da=(hh+l-7*m+114)%31+1;return new Date(y,mo-1,da+1)}
+function easterStart(y){const s=new Date(y,3,1);while(s.getDay()!==1)s.setDate(s.getDate()+1);const em=easterMonday(y),late=new Date(s);late.setDate(late.getDate()+14);
+  if(em<s)return isoOf(em);if(em>late){em.setDate(em.getDate()-14);return isoOf(em)}return isoOf(s)}
+function holidayStarts(yr){if(HOLIDAYS[yr])return HOLIDAYS[yr];const a=+yr.slice(0,4);return[mondayNear(a,10,1,false),mondayNear(a,11,25,true),easterStart(a+1)]}
+function daysBetween(a,b){const x=parseIso(a),y=parseIso(b);return x&&y?Math.round((y-x)/864e5):0}
+function ownOff(s,date){return s.notes.find(n=>n.date===date&&!n.planned&&n.status)||null}
+/* A lesson on a school holiday counts as a lesson that didn't go through, with the holiday as the reason. "Gaat toch door" keeps it for that student. */
+function marksHol(s,k){const e=s.years&&s.years[k]||{},f=e.folder&&folders.find(x=>x.id===e.folder);return f?f.holidays!==false:k!=="open"}
+function lessonOff(s,date){const n=ownOff(s,date);if(n)return n;const it=lessonList(s,schoolYear(date)).find(x=>x.date===date);return it&&it.holiday?{status:"cancelled",reason:cap(it.holiday),holiday:true}:null}
+function keepHoliday(s,date){const o=lessonOff(s,date);if(!(o&&o.holiday))return;const e=s.years[ykey(s,schoolYear(date))];if(e)e.keep=[...new Set([...(e.keep||[]),date])].sort()}
+function updateDirty(){const s=current(),dirty=!!(s&&isDirty(drafts.get(s.id)));$("dirty").hidden=!dirty;$("cancelLesson").hidden=!dirty;
+  /* Typing only touches the small unsaved dot in the list, not the whole sidebar */
+  if(!s)return;const nm=$("stuList").querySelector('.stu[data-id="'+CSS.escape(s.id)+'"] .sname');if(!nm)return;
+  const has=hasDraft(s.id),dot=nm.querySelector(".udot");
+  if(has&&!dot)nm.insertAdjacentHTML("beforeend",'<span class="udot" title="Niet opgeslagen"></span><span class="sr">, niet opgeslagen</span>');
+  else if(!has&&dot){const sr=nm.querySelector(".sr");if(sr)sr.remove();dot.remove()}}
+function renderStudent(){
+  const s=current();
+  applySide();$("dashBtn").setAttribute("aria-pressed",String(dashOpen));$("dash").hidden=!dashOpen;$("gview").hidden=!(groupOpen&&!dashOpen);
+  if(dashOpen){$("view").hidden=true;$("empty").hidden=true;renderDash();return}
+  if(groupOpen){$("view").hidden=true;$("empty").hidden=true;renderGroup();return}
+  if(!s){$("view").hidden=true;$("empty").hidden=false;$("empty").textContent=mode==="loading"?"Je leerlingen worden geladen…":students.size?"Kies een leerling in de lijst.":"Voeg je eerste leerling toe om te beginnen.";return}
+  $("empty").hidden=true;$("view").hidden=false;
+  const d=draftFor(s);
+  $("studentName").textContent=s.name;$("studentName").title=s.name;$("groupBtn").hidden=!isGroupStudent(s);
+  const sb=$("slotBtn"),rr=rhythmOf(s,viewYear);const lbl=rr.freq==="loose"?"Losse lessen":s.slot?slotText(s.slot)+" · "+rhythmShort(rr):"Lesmoment instellen";sb.textContent=lbl;sb.classList.toggle("unset",rr.freq!=="loose"&&!s.slot);sb.setAttribute("aria-label",lbl+(rr.freq==="loose"||s.slot?", wijzigen":""));
+  if(document.activeElement!==$("noteText"))$("noteText").value=d.text;growNote();
+  if(document.activeElement!==$("lessonDate"))$("lessonDate").value=lessonDate;{const[ya,yb]=boundsOf(s,viewYear);$("lessonDate").min=ya;$("lessonDate").max=yb}
+  const fut=isFuture(lessonDate),ph=$("planHint");
+  const grp=lessonGroup(s),gl=grp.length>1?" · "+grp.map(x=>x.name).join(", "):"";
+  ph.hidden=!fut;ph.textContent=fut?(lessonDate===nextLessonDate(s)?"volgende les":dayLabel(lessonDate))+gl:"";
+  $("noteText").placeholder=fut?"Wat wil je deze les doen?":"Waaraan gewerkt, wat viel op, wat is de volgende stap?";
+  const off=lessonOff(s,lessonDate),cmp=document.querySelector(".compose");cmp.classList.toggle("blocked",!!off);
+  if(off){ph.hidden=false;ph.textContent=(off.status==="cancelled"?(fut?"Gaat niet door":"Ging niet door"):(fut?s.name+" is afwezig":s.name+" was afwezig"))+(off.reason?": "+off.reason:"");
+    $("noteText").placeholder="Deze les gaat niet door."}
+  ph.classList.toggle("off",!!off);$("noteText").disabled=!!off;$("saveLesson").disabled=!!off;
+  const uo=$("undoOff");uo.hidden=!off;if(off)uo.textContent=off.status==="absent"?"Toch aanwezig":(fut?"Gaat toch door":"Ging toch door");
+  const sv=$("saveLesson");if(!sv.classList.contains("done"))sv.textContent=saveLabel();
+  renderStrip(s);renderDayOff();renderTodos(s);renderSongs(s);
+  $("dirty").hidden=!isDirty(d);$("cancelLesson").hidden=!isDirty(d);
+}
+function renderAll(){fixCtx();renderSidebar();renderStudent();setStatus()}
+function hideSaveErr(){$("saveErr").hidden=true}
+function select(id,yr){const y=pickYear(students.get(id),yr);if(id===selectedId&&y===viewYear){if(dashOpen||groupOpen){dashOpen=false;groupOpen=null;renderAll()}return}dashOpen=false;groupOpen=null;selectedId=id;viewYear=selYear=y;justDone.clear();todoDoneOpen=false;todoAddOpen=false;closeDayOff();closeLessons();lessonDate=dateOnSelect(students.get(id));hideSaveErr();closeSlot();renderAll()}
+function ensureSelection(){fixCtx();if(!selectedId||!inYear(students.get(selectedId))){const f=sorted()[0];selectedId=f?f.id:null;lessonDate=dateOnSelect(f)}}
+function setLessonDate(v){closeLessons();lessonDate=v||today();hideSaveErr();renderStudent()}
+
+function arm(btn,label,action,armedText){
+  if(btn.dataset.armed){action();return}
+  btn.dataset.armed="1";btn.textContent=armedText||"Tik nog eens om te verwijderen";
+  setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed){delete btn.dataset.armed;btn.textContent=label}},3000);
+}
+
+$("stuList").addEventListener("click",e=>{
+  if(suppressClick){suppressClick=false;return}
+  const gh=e.target.closest("[data-group]");if(gh){openGroup(gh.dataset.group,undefined,gh.dataset.year);return}
+  const f=e.target.closest("[data-folder]");
+  if(f){const id=f.dataset.folder;openF.has(id)?openF.delete(id):openF.add(id);renderSidebar();return}
+  const sg=e.target.closest("[data-stopped]");if(sg){const id=sg.dataset.stopped;stoppedOpen.has(id)?stoppedOpen.delete(id):stoppedOpen.add(id);renderSidebar();return}
+  const ef=e.target.closest("[data-edit-folder]");if(ef){openFolderDlg(folders.find(x=>x.id===ef.dataset.editFolder));return}
+  
+  const cy=e.target.closest("[data-copy-year]");if(cy){copyYear(cy.dataset.copyYear,ctxYear(cy.dataset.copyFolder),cy.dataset.copyFolder);return}
+  const b=e.target.closest("[data-id]");if(b)select(b.dataset.id,b.dataset.year)});
+$("stuList").addEventListener("change",e=>{const y=e.target.closest("[data-fyear]");if(!y)return;const cid=y.dataset.fyear;cYear.set(cid,y.value);if(cid)openF.add(cid);renderSidebar()});
+/* Drag a student onto a folder: hold and drag on touch, click and drag with a mouse */
+let drag=null,suppressClick=false;
+function dropTargetAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest("#stuList [data-drop]"):null}
+function startDrag(){
+  if(!drag||!yearFolders().length){drag=null;return}
+  drag.active=true;drag.el.classList.add("dragging");document.body.classList.add("is-dragging");
+  const g=document.createElement("div");g.className="drag-ghost";g.textContent=(students.get(drag.id)||{}).name||"";document.body.appendChild(g);drag.ghost=g;
+  moveGhost(drag.x,drag.y);try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+}
+function moveGhost(x,y){
+  drag.ghost.style.transform=`translate(${x+12}px,${y-18}px)`;
+  const t=dropTargetAt(x,y);document.querySelectorAll("#stuList .drop-over").forEach(el=>{if(el!==t)el.classList.remove("drop-over")});if(t)t.classList.add("drop-over");
+}
+function endDrag(x,y,commit){
+  if(!drag)return;const d=drag;drag=null;clearTimeout(d.timer);
+  if(!d.active)return;
+  suppressClick=true;setTimeout(()=>{suppressClick=false},400);
+  d.ghost&&d.ghost.remove();document.body.classList.remove("is-dragging");
+  const t=commit?dropTargetAt(x,y):null;
+  if(t){const s=students.get(d.id),fid=t.dataset.drop||null,yr=s&&!isOpen(s)?d.el.dataset.year:ctxYear(fid);
+    if(s&&folderIn(s,yr)!==fid){assignFolder(s,fid,yr);if(!isOpen(s))cYear.set(fid||"",yr);if(fid)openF.add(fid);persist(s.id)}}
+  renderSidebar();
+}
+$("stuList").addEventListener("pointerdown",e=>{
+  const b=e.target.closest(".stu");if(!b||(e.pointerType==="mouse"&&e.button!==0))return;
+  drag={id:b.dataset.id,el:b,x:e.clientX,y:e.clientY,pid:e.pointerId,type:e.pointerType,active:false};
+  if(e.pointerType!=="mouse")drag.timer=setTimeout(()=>{if(drag&&!drag.active)startDrag()},350);
+});
+window.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.active){const dist=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);
+    if(drag.type==="mouse"){if(dist>6){drag.x=e.clientX;drag.y=e.clientY;startDrag()}}
+    else if(dist>10){clearTimeout(drag.timer);drag=null}
+    return}
+  moveGhost(e.clientX,e.clientY);
+});
+window.addEventListener("pointerup",e=>{if(drag&&e.pointerId===drag.pid)endDrag(e.clientX,e.clientY,true)});
+window.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.pid)endDrag(0,0,false)});
+document.addEventListener("touchmove",e=>{if(drag&&drag.active)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(drag&&e.target.closest&&e.target.closest(".stu"))e.preventDefault()});
+function openPanel(which){
+  const add=which==="add";
+  $("addForm").hidden=!add;
+  $("addToggle").setAttribute("aria-expanded",add);
+  
+  if(add)$("addName").focus()
+}
+$("addToggle").addEventListener("click",()=>openPanel($("addForm").hidden?"add":null));
+$("addCancel").addEventListener("click",()=>{$("addName").value="";openPanel(null)});
+$("newFolderBtn").addEventListener("click",()=>openFolderDlg(null));
+$("folderCancel").addEventListener("click",closeFolderDlg);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("addForm").hidden)openPanel(null)});
+
+
+
+/* Remove the selected student from the selected school year */
+$("removeStu").addEventListener("click",e=>{const s=current();if(!s)return;const btn=e.currentTarget,yr=viewYear,lbl=btn.querySelector("span");
+  const op=isOpen(s),inYr=t=>t.done&&todoYear(t,s)===yr,used=op?(s.notes.length>0||(s.todos||[]).length>0||(s.songs||[]).length>0):s.notes.some(n=>schoolYear(n.date)===yr)||s.history.some(h=>(h.year||schoolYear(h.date))===yr)||(s.todos||[]).some(inYr)||(s.songs||[]).some(x=>schoolYear(x.from)===yr);
+  if(btn.dataset.armed===s.id){delete btn.dataset.armed;lbl.textContent="Leerling verwijderen";
+    const o=navOrder(),i=o.findIndex(x=>x.id===s.id),nx=o[i+1]||o[i-1];
+    if(op){students.delete(s.id);drafts.delete(s.id);persist(s.id);selectedId=nx?nx.id:null;ensureSelection();lessonDate=dateOnSelect(current());renderAll();return}
+    s.todos=(s.todos||[]).filter(t=>!inYr(t));s.notes=s.notes.filter(n=>schoolYear(n.date)!==yr);s.history=s.history.filter(h=>(h.year||schoolYear(h.date))!==yr);s.songs=(s.songs||[]).filter(x=>schoolYear(x.from)!==yr);
+    delete s.years[yr];drafts.delete(s.id);
+    if(!Object.keys(s.years).length&&!s.notes.length&&!s.history.length&&!s.todos.length&&!s.songs.length)students.delete(s.id);
+    persist(s.id);selectedId=nx?nx.id:null;ensureSelection();lessonDate=dateOnSelect(current());renderAll();return}
+  btn.dataset.armed=s.id;lbl.textContent="Tik nog eens: "+s.name+(op?(used?" en alle lessen wissen":" verwijderen"):used?" en de lessen van "+yearShort(yr)+" wissen":" uit "+yearShort(yr)+" halen");
+  setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;lbl.textContent="Leerling verwijderen"}},3000)});
+$("folderForm").addEventListener("submit",e=>{e.preventDefault();const name=$("folderName").value.trim();if(!name||mode==="loading")return;
+  const kind=$("folderKind").querySelector('[aria-pressed="true"]').dataset.kind,hol=$("folderHol").checked,ed=folders.find(x=>x.id===$("folderForm").dataset.edit);
+  let r=null,nf=null;
+  if(kind==="year"){r=normRhythm({freq:$("fRhFreq").value,start:$("fRhStart").value,endType:$("fRhEnd").value,count:$("fRhCount").value,end:$("fRhDate").value});
+    if(r.endType==="count"&&!r.count){fmFail("Vul het aantal lessen in.");return}
+    if(r.endType==="date"&&!r.end){fmFail("Kies de datum van de laatste les.");return}}
+  if(ed){ed.name=name;ed.holidays=hol;if(ed.kind!==kind)setFolderKind(ed,kind)}
+  else folders.push(nf={id:newId(),name,kind,holidays:hol,years:[]});
+  const fo=ed||nf;
+  if(kind==="year"){const yr=$("fmRhythm").dataset.year,rh={...(fo.rhythms||{})};if(JSON.stringify(r)===JSON.stringify(normRhythm({freq:"week"})))delete rh[yr];else rh[yr]=r;if(Object.keys(rh).length)fo.rhythms=rh;else delete fo.rhythms}
+  closeFolderDlg();persistMeta();renderAll()});
+/* Folder kinds: a Schooljaar folder keeps a list per school year, a Doorlopend folder has no school year at all */
+function setFolderKindUi(kind,fresh){document.querySelectorAll("#folderKind [data-kind]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kind===kind)));
+  $("folderHint").textContent=kind==="open"?"Geen schooljaar: leerlingen starten en stoppen wanneer ze willen.":"Elk schooljaar heeft eigen leerlingen en lesmomenten.";
+  $("fmRhythm").hidden=kind==="open";if(fresh)$("folderHol").checked=kind!=="open"}
+$("folderKind").addEventListener("click",e=>{const b=e.target.closest("[data-kind]");if(!b)return;setFolderKindUi(b.dataset.kind,true);
+  const ed=folders.find(x=>x.id===$("folderForm").dataset.edit);if(ed&&ed.kind!==b.dataset.kind)$("folderHint").textContent+=b.dataset.kind==="open"?" De leerlingen gaan mee; hun lesmomenten per schooljaar worden samengevoegd tot één.":" De leerlingen gaan mee naar schooljaar "+yearShort(ctxYear(ed.id))+"."});
+let fmReturn=null;
+/* Map instellen: name, kind and holidays for the folder, plus the rhythm of one school year (the same for every student in the folder) */
+function openFolderDlg(f,yr0){const yr=yr0||(f?ctxYear(f.id):schoolYear(today()));fmReturn=document.activeElement;$("folderForm").dataset.edit=f?f.id:"";$("fmTitle").textContent=f?"Map instellen":"Nieuwe map";$("folderName").value=f?f.name:"";setFolderKindUi(f?f.kind:"year",!f);if(f)$("folderHol").checked=f.holidays!==false;
+  $("folderGo").textContent=f?"Bewaren":"Maken";fillFolderRhythm(f,yr);const dl=$("folderDelete");delete dl.dataset.armed;dl.textContent="Map verwijderen";dl.hidden=!f||folderUsed(f.id);$("fmErr").hidden=true;$("folderModal").hidden=false;document.body.style.overflow="hidden";$("folderName").focus()}
+function closeFolderDlg(){$("folderModal").hidden=true;document.body.style.overflow=live?"hidden":"";if(fmReturn&&fmReturn.isConnected&&fmReturn.focus)fmReturn.focus();fmReturn=null}
+function folderUsed(id){return[...students.values()].some(s=>isOpen(s)?s.years.open.folder===id:Object.values(s.years).some(e=>e.folder===id))}
+function fmFail(m){$("fmErr").textContent=m;$("fmErr").hidden=false}
+function setFolderRh(r){$("fRhFreq").value=r.freq==="2week"?"2week":"week";$("fRhStart").value=r.start||"";$("fRhEnd").value=r.endType;$("fRhCount").value=r.count||"";$("fRhDate").value=r.end||""}
+function fillFolderRhythm(f,yr){const r=(f&&f.rhythms&&f.rhythms[yr])||{freq:"week",start:"",endType:"year",count:0,end:""},[a,b]=yearBounds(yr),pv=f&&f.rhythms&&f.rhythms[yearShift(yr,-1)];
+  $("fmRhythm").dataset.year=yr;$("fmYearTitle").textContent="Schooljaar "+yearShort(yr);setFolderRh(r);["fRhStart","fRhDate"].forEach(id=>{$(id).min=a;$(id).max=b});
+  const c=$("fRhCarry");c.hidden=!(pv&&!(f.rhythms&&f.rhythms[yr]));c.textContent="Instellingen overnemen uit "+yearShort(yearShift(yr,-1));syncFolderRh()}
+function syncFolderRh(){const et=$("fRhEnd").value;$("fRhCountWrap").hidden=et!=="count";$("fRhDateWrap").hidden=et!=="date"}
+$("fRhEnd").addEventListener("change",syncFolderRh);
+$("fRhCarry").addEventListener("click",()=>{const f=folders.find(x=>x.id===$("folderForm").dataset.edit),yr=$("fmRhythm").dataset.year,pv=f&&f.rhythms&&f.rhythms[yearShift(yr,-1)];if(!pv)return;setFolderRh(carryRhythm(pv));$("fRhCarry").hidden=true;syncFolderRh()});
+$("fmClose").addEventListener("click",closeFolderDlg);
+$("folderDelete").addEventListener("click",e=>{const id=$("folderForm").dataset.edit;if(!id)return;arm(e.currentTarget,"Map verwijderen",()=>{folders=folders.filter(x=>x.id!==id);cYear.delete(id);openF.delete(id);closeFolderDlg();persistMeta();renderAll()})});
+function firstNote(s,yr){const[a,b]=yearBounds(yr);let d="";s.notes.forEach(n=>{if(!n.planned&&n.date>=a&&n.date<=b&&n.date<=today()&&(!d||n.date<d))d=n.date});return d}
+/* Into a Doorlopend folder: the per-year settings merge into one entry. Notes, songs and to-do's stay untouched. */
+function makeOpen(s,fid){if(isOpen(s)){s.years.open.folder=fid;return}
+  const ys=Object.keys(s.years).filter(y=>YEAR_RE.test(y)).sort(),last=ys[ys.length-1],o={folder:fid,slot:null};
+  ys.forEach(y=>{const e=s.years[y];if(e.slot)o.slot={...e.slot};
+    ["extra","keep"].forEach(k=>{if(e[k])o[k]=[...new Set([...(o[k]||[]),...e[k]])].sort()});
+    ["moves","times"].forEach(k=>{if(e[k])o[k]={...(o[k]||{}),...e[k]}})});
+  if(last){const r=rhythmOf(s,last);if(r.freq==="loose"||o.slot)o.rhythm=normRhythm({freq:r.freq,start:r.freq==="loose"?"":(r.start||firstNote(s,last)||today()),endType:r.endType,count:r.count,end:r.end})}
+  s.years={open:o}}
+/* Out of a Doorlopend folder, back into the school year you are viewing */
+function makeYear(s,fid,yr){const o=s.years.open;if(!o)return;const[a,b]=yearBounds(yr),e={folder:fid||null,slot:o.slot||null},
+  inb=m=>{const x={};for(const k in m||{})if(k>=a&&k<=b)x[k]=m[k];return Object.keys(x).length?x:null};
+  if(o.rhythm)e.rhythm=carryRhythm(o.rhythm);
+  ["extra","keep"].forEach(k=>{const x=(o[k]||[]).filter(d=>d>=a&&d<=b);if(x.length)e[k]=x});
+  ["moves","times"].forEach(k=>{const x=inb(o[k]);if(x)e[k]=x});
+  delete s.years.open;delete s.stopped;s.years[yr]=e}
+function assignFolder(s,fid,yr){const f=fid&&folders.find(x=>x.id===fid);if(f&&f.kind==="open")makeOpen(s,fid);else if(isOpen(s))makeYear(s,fid,yr);else if(s.years[yr])s.years[yr].folder=fid||null}
+function setFolderKind(f,kind){const mem=[...students.values()].filter(s=>isOpen(s)?s.years.open.folder===f.id:Object.values(s.years).some(e=>e.folder===f.id));
+  if(kind==="open"){mem.forEach(s=>makeOpen(s,f.id));f.kind="open";f.years=[];delete f.rhythms}
+  else{const y=ctxYear(f.id);mem.forEach(s=>makeYear(s,f.id,y));f.kind="year";f.years=[]}
+  mem.forEach(s=>persist(s.id))}
+/* Stopping keeps everything; reactivating a regular student restarts the series from today */
+$("stopStu").addEventListener("click",()=>{const s=current();if(!s||!isOpen(s))return;
+  if(s.stopped){delete s.stopped;const r=rhythmOf(s,viewYear);if(r.freq!=="loose"&&s.slot)s.years.open.rhythm={...normRhythm(r),start:today()}}
+  else{s.stopped=today();stoppedOpen.add(s.years.open.folder)}
+  if(!hasDraft(s.id))lessonDate=defaultDate(s);persist(s.id);renderAll()});
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const name=$("addName").value.trim();if(!name||mode==="loading")return;
+  const folder=$("addFolder").hidden?null:($("addFolder").value||null);
+  const fo=folders.find(x=>x.id===folder),yr=ctxYear(folder),id=newId();students.set(id,normalize(id,{name,years:{[fo&&fo.kind==="open"?"open":yr]:{folder,slot:null}},createdAt:Date.now()}));
+  if(folder)openF.add(folder);
+  $("addName").value="";openPanel(null);select(id,yr);persist(id)});
+$("lessonDate").addEventListener("change",e=>setLessonDate(e.target.value));
+function growNote(){const t=$("noteText");t.style.flex="0 0 auto";t.style.minHeight="0";t.style.height="auto";const sh=t.scrollHeight;t.style.height="";t.style.flex="";t.style.minHeight=sh+2+"px"}
+(()=>{let w=0;if(window.ResizeObserver)new ResizeObserver(es=>{const nw=Math.round(es[0].contentRect.width);if(nw&&nw!==w){w=nw;growNote()}}).observe($("noteText"));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(growNote)})();
+$("noteText").addEventListener("input",growNote);
+$("noteText").addEventListener("input",e=>{const s=current();if(!s)return;draftFor(s).text=e.target.value;hideSaveErr();updateDirty()});
+function saveLabel(){return"Les opslaan"}
+function flashSaved(){const b=$("saveLesson");b.textContent="Opgeslagen";b.classList.add("done");
+  setTimeout(()=>{b.classList.remove("done");b.textContent=saveLabel()},1600)}
+$("saveLesson").addEventListener("click",()=>{
+  const s=current();if(!s)return;const d=draftFor(s);
+  const date=d.date||lessonDate,text=d.text.trim(),picked=pillarsFor(s).map(([k])=>k).filter(k=>d.pillars.has(k));
+  if(!isDirty(d)){if(textNotes(s,date).length){flashSaved();return}$("saveErr").textContent="Nog niets om op te slaan. Schrijf eerst iets.";$("saveErr").hidden=false;return}
+  /* Text for a later date is shared with the whole group */
+  const share=isFuture(date);
+  (share?[s,...groupOthers(s)]:[s]).forEach(m=>{const n=setText(m,date,text,picked);if(share&&n)delete n.gshared;
+    if(m!==s){if(!isDirty(drafts.get(m.id)))drafts.delete(m.id);persist(m.id)}});
+  drafts.delete(s.id);hideSaveErr();renderAll();persist(s.id);flashSaved()});
+$("cancelLesson").addEventListener("click",e=>{const btn=e.currentTarget;arm(btn,"Annuleren",()=>{const s=current();if(!s)return;drafts.delete(s.id);delete btn.dataset.armed;btn.textContent="Annuleren";hideSaveErr();renderAll()},"Tik nog eens om te herstellen")});
+$("undoOff").addEventListener("click",()=>{const s=current();if(!s)return;const date=lessonDate;
+  s.notes=s.notes.filter(n=>!(n.date===date&&!n.planned&&n.status&&!n.text.trim()&&!n.pillars.length));
+  s.notes.forEach(n=>{if(n.date===date&&!n.planned&&n.status){delete n.status;delete n.reason}});keepHoliday(s,date);
+  drafts.delete(s.id);persist(s.id);renderAll()});
+/* Collapsible student list */
+const LS_SIDE="lesson-web-side-v1";
+let sideOff=false;try{sideOff=localStorage.getItem(LS_SIDE)==="1"}catch(e){}
+function applySide(){const off=sideOff&&!!current()&&!dashOpen&&!groupOpen;$("app").classList.toggle("side-off",off);const t=$("sideToggle");t.setAttribute("aria-expanded",String(!off));t.setAttribute("aria-label",off?"Leerlingen tonen":"Leerlingen verbergen")}
+$("sideToggle").addEventListener("click",()=>{sideOff=!sideOff;try{localStorage.setItem(LS_SIDE,sideOff?"1":"0")}catch(e){}applySide()});
+if(window.ResizeObserver){const lb=$("lessonbar");new ResizeObserver(()=>document.documentElement.style.setProperty("--barH",lb.offsetHeight+"px")).observe(lb)}
+function unsavedWork(){return!!(pending||failed.size||metaFailed)||[...drafts.values(),...stash.values()].some(isDirty)||[...gdrafts.values()].some(gDirty)}
+window.addEventListener("beforeunload",e=>{if(unsavedWork()){e.preventDefault();e.returnValue=""}});
+
+/* Lesson clock: only the time, plus the hours of a lesson that is running now. No names or plans. */
+let live=false,clockTimer=null,wakeLock=null;
+function mins(hhmm){const[a,b]=hhmm.split(":").map(Number);return a*60+b}
+function renderClock(now){now=now||new Date();
+  $("recBtn").hidden=live;$("clock").hidden=!live;document.body.style.overflow=live?"hidden":"";if(!live)return;
+  const t=isoOf(now),m=now.getHours()*60+now.getMinutes(),r=[];
+  lessonsOn(t).forEach(s=>{if(lessonOff(s,t))return;const x=lessonTime(s,t);if(m>=mins(x.from)&&m<mins(x.to)){const v=x.from+" – "+x.to;if(!r.includes(v))r.push(v)}});
+  $("clockSlot").textContent=r.join(" · ")}
+function tick(){const now=new Date();$("recTime").textContent=now.toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"});renderClock(now)}
+async function requestWakeLock(){try{if("wakeLock" in navigator)wakeLock=await navigator.wakeLock.request("screen")}catch(e){}}
+function startLesson(){live=true;tick();clockTimer=setInterval(tick,5000);requestWakeLock()}
+function stopLesson(){live=false;clearInterval(clockTimer);clockTimer=null;try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null;renderClock()}
+document.addEventListener("visibilitychange",()=>{if(live&&document.visibilityState==="visible"){requestWakeLock();tick()}});
+$("recBtn").addEventListener("click",()=>{if(!live){startLesson();$("clockStop").focus()}});
+$("clockStop").addEventListener("click",()=>{stopLesson();$("recBtn").focus()});
+function isoOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function lessonDay(s){return s&&s.slot&&s.slot.day!=null?s.slot.day:null}
+function onWeekday(iso,wd,dir){const d=parseIso(iso);if(wd!=null)while(d.getDay()!==wd)d.setDate(d.getDate()+dir);return isoOf(d)}
+function nextClassDate(s,wholeDay){const L=lessonList(s,viewYear).map(x=>x.date),t=today();
+  const d=L.includes(t)&&(wholeDay||!s.slot||nowMins()<mins(s.slot.to))?t:L.find(x=>x>t);return d?effDue({due:d},s):null}
+function defaultDate(s){const n=nextClassDate(s,true);if(n)return n;const L=lessonList(s,viewYear);if(L.length)return L[L.length-1].date;const[a,b]=boundsOf(s,viewYear),t=today();return t<a?a:t>b?b:t}
+function stepDate(iso,dir,s){if(s&&s.years&&ISO_RE.test(iso||"")){const L=lessonList(s,schoolYear(iso)).map(x=>x.date),n=dir>0?L.find(x=>x>iso):[...L].reverse().find(x=>x<iso);if(n)return n}
+  const d=parseIso(iso)||new Date(),wd=lessonDay(s);
+  if(wd==null){d.setDate(d.getDate()+7*dir);return isoOf(d)}
+  do{d.setDate(d.getDate()+dir)}while(d.getDay()!==wd);return isoOf(d)}
+function nextLessonDate(s){const t=today(),d=lessonList(s,viewYear).map(x=>x.date).find(x=>x>t);return d?effDue({due:d},s):null}
+function goNext(){const s=current();if(s)setLessonDate(defaultDate(s))}
+function dateOnSelect(s){if(!s)return today();const d=drafts.get(s.id);return d&&isDirty(d)&&d.date?d.date:defaultDate(s)}
+function stepLesson(dir){const s=current();if(!s)return;const L=lessonList(s,viewYear).filter(x=>!x.cancelled&&!s.notes.some(y=>y.date===x.date&&!y.planned&&y.status==="absent")).map(x=>x.date),n=dir>0?L.find(d=>d>lessonDate):[...L].reverse().find(d=>d<lessonDate);if(n)setLessonDate(n)}
+/* A whole lesson day that doesn't go through: marks every student with a lesson that day */
+function folderOf(s){return s&&s.folder&&yearFolders().some(f=>f.id===s.folder)?s.folder:null}
+function dayStudents(date){const d=parseIso(date),cur=current();if(!d||!cur)return[];const dow=d.getDay(),fid=folderOf(cur);return[...students.values()].filter(s=>folderOf(s)===fid&&inYear(s)&&hasLessonOn(s,date)).sort((a,b)=>startKey(a)-startKey(b)||byName(a,b))}
+function isOff(s,date){const o=lessonOff(s,date);return!!o&&o.status==="cancelled"}
+function dayLabel(date){const d=parseIso(date);return d?d.toLocaleDateString("nl-BE",{weekday:"long",day:"numeric",month:"long"}):date}
+function renderDayOff(){
+  const list=dayStudents(lessonDate),off=list.filter(s=>isOff(s,lessonDate)),all=!!list.length&&off.length===list.length;
+  const b=$("dayOffBtn");b.classList.toggle("on",all);b.textContent="Geen les";b.title=all?"Geen les deze dag":"";
+  if($("dayOffPanel").hidden)return;
+  const names=list.map(s=>s.name).join(", "),day=dayLabel(lessonDate),fo=folders.find(f=>f.id===folderOf(current())),inF=fo?" in "+fo.name:"";
+  let t;
+  if(!list.length)t="Niemand"+inF+" heeft een vast lesmoment op "+day+".";
+  else if(all){const r=[...new Set(off.map(s=>(lessonOff(s,lessonDate)||{}).reason).filter(Boolean))].join(", ");
+    t="Op "+day+" gaan alle lessen"+inF+" niet door ("+names+")."+(r?" Reden: "+r+".":"")}
+  else t="Alle lessen"+inF+" op "+day+" gaan niet door voor "+names+"."+(off.length?" Voor "+off.map(s=>s.name).join(", ")+" stond dit al.":"");
+  $("dayOffText").textContent=t;
+  $("dayOffReasonWrap").hidden=!list.length||all;$("dayOffGo").hidden=!list.length||all;$("dayOffUndo").hidden=!off.length;
+}
+/* To-do's: things to do or remember for a student's next lesson */
+const justDone=new Set();let todoDoneOpen=false,allDoneOpen=false,todoAddOpen=false;
+const CHECKBOX='<span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+function todoYear(t,s){return t.done&&t.doneAt&&!isOpen(s)?schoolYear(isoOf(new Date(t.doneAt))):viewYear}
+function openTodos(){const r=[];students.forEach(s=>{if(inYear(s))(s.todos||[]).forEach(t=>{if(!t.done&&todoYear(t,s)<=viewYear)r.push([s,t])})});return r}
+function renderTodoCount(){const a=attention(),n=a.noPlan.length+a.unsaved.length+a.todosDue+a.quiet.length+(backupDue()?1:0);$("todoCount").textContent=n?String(n):"";$("dashBtn").setAttribute("aria-label","Overzicht"+(n?", "+n+" punten":""))}
+function todoRow(t,meta,del,who){return`<div class="todo${t.done?" done":""}"><button class="tcheck" type="button" role="checkbox" aria-checked="${t.done}" data-todo="${esc(t.id)}" aria-label="${esc((who?who.name+": ":"")+t.text)}">${CHECKBOX}</button><span class="ttext">${who?`<button class="twho" type="button" data-goto="${esc(who.id)}">${esc(who.name)}</button>: `:""}<span class="tlabel" role="button" tabindex="0" data-edit-todo="${esc(t.id)}" title="Tik om te bewerken">${esc(t.text)}</span></span>${meta?`<span class="tmeta">${esc(meta)}</span>`:""}${del?`<button class="tdel" type="button" data-del-todo="${esc(t.id)}" aria-label="To-do verwijderen">×</button>`:""}</div>`}
+/* A to-do due on a lesson that didn't go through (cancelled or student absent) moves on to the next lesson */
+function skipped(s,date){return!!lessonOff(s,date)}
+function effDue(t,s){let d=t.due;for(let i=0;i<60&&d&&skipped(s,d);i++)d=stepDate(d,1,s);return d}
+function renderTodos(s){
+  const list=(s.todos||[]).filter(t=>!t.done||justDone.has(t.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const next=list;
+  
+  $("todoNextList").innerHTML=list.map(t=>todoRow(t,"",true)).join("");
+  $("todoInput").placeholder="Nieuwe to-do voor "+s.name;
+  $("todoAddRow").hidden=!todoAddOpen;$("todoOpen").setAttribute("aria-expanded",String(todoAddOpen));
+  const done=(s.todos||[]).filter(t=>t.done&&!justDone.has(t.id)&&todoYear(t,s)===viewYear).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  $("todoNextSec").hidden=!next.length&&!todoAddOpen;
+  const tg=$("todoDoneToggle");tg.hidden=!done.length||!todoAddOpen;tg.textContent=(todoDoneOpen?"Verberg afgewerkt":"Afgewerkt")+" ("+done.length+")";tg.setAttribute("aria-expanded",String(todoDoneOpen));
+  $("todoDoneList").hidden=!todoDoneOpen||!done.length||!todoAddOpen;
+  $("todoDoneList").innerHTML=todoDoneOpen&&todoAddOpen?done.map(t=>todoRow(t,"afgewerkt "+fmtShort(isoOf(new Date(t.doneAt||Date.now()))),false)).join(""):"";
+}
+function findTodo(id){for(const s of students.values()){const t=(s.todos||[]).find(x=>x.id===id);if(t)return[s,t]}return[null,null]}
+function toggleTodo(id){const[s,t]=findTodo(id);if(!t)return;t.done=!t.done;if(t.done){t.doneAt=Date.now();justDone.add(t.id)}else{delete t.doneAt;justDone.add(t.id)}
+  persist(s.id);renderTodoCount();if(s===current())renderTodos(s);if(dashOpen)renderDash()}
+function addTodo(){const s=current(),inp=$("todoInput"),text=inp.value.trim();if(!s||!text)return;
+  if(!s.todos)s.todos=[];s.todos.push({id:newId(),text,done:false,createdAt:Date.now()});
+  inp.value="";persist(s.id);renderTodos(s);renderTodoCount();inp.focus()}
+$("todoAdd").addEventListener("click",addTodo);
+$("todoInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addTodo()}});
+$("todoOpen").addEventListener("click",()=>{const s=current();if(!s)return;todoAddOpen=!todoAddOpen;renderTodos(s);if(todoAddOpen)$("todoInput").focus()});
+$("todoDoneToggle").addEventListener("click",()=>{todoDoneOpen=!todoDoneOpen;const s=current();if(s)renderTodos(s)});
+/* Tap a to-do's text to edit it, wherever it is shown. Enter or tapping away saves, Esc cancels */
+function startTodoEdit(el){const[s,t]=findTodo(el.dataset.editTodo);if(!t)return;
+  const inp=document.createElement("input");inp.type="text";inp.className="tinput";inp.value=t.text;inp.maxLength=200;inp.dataset.todoInput=t.id;inp.setAttribute("aria-label","To-do bewerken");inp.enterKeyHint="done";
+  el.replaceWith(inp);inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.metaKey&&!e.ctrlKey){e.preventDefault();inp.blur()}});
+  inp.addEventListener("blur",()=>commitTodoEdit(inp))}
+function commitTodoEdit(inp){if(inp.dataset.closed)return;inp.dataset.closed="1";const[s,t]=findTodo(inp.dataset.todoInput);const v=inp.value.trim().replace(/\s+/g," ");
+  if(s&&t&&!inp.dataset.cancel&&v&&v!==t.text){t.text=v;t.updatedAt=Date.now();persist(s.id)}
+  const c=current();if(c&&!dashOpen)renderTodos(c);if(dashOpen)renderDash()}
+function onTodoKey(e){if(e.key!=="Enter"&&e.key!==" ")return;const te=e.target.closest&&e.target.closest("[data-edit-todo]");if(te){e.preventDefault();startTodoEdit(te)}}
+function onTodoClick(e){
+  const te=e.target.closest("[data-edit-todo]");if(te){startTodoEdit(te);return}
+  const c=e.target.closest("[data-todo]");if(c){toggleTodo(c.dataset.todo);return}
+  const d=e.target.closest("[data-del-todo]");if(d){arm(d,"×",()=>{const[s,t]=findTodo(d.dataset.delTodo);if(!s)return;s.todos=s.todos.filter(x=>x.id!==t.id);persist(s.id);renderTodoCount();if(s===current())renderTodos(s);if(dashOpen)renderDash()},"Wissen?");return}
+  const g=e.target.closest("[data-goto]");if(g)goStudent(g.dataset.goto)}
+["todoNextList","todoDoneList","todoAll","todoAllDone"].forEach(id=>{$(id).addEventListener("click",onTodoClick);$(id).addEventListener("keydown",onTodoKey)});
+function todoGroups(pairs,row){const fs=sortedFolders();if(!fs.length)return pairs.map(row).join("");
+  const sec=(name,items)=>items.length?`<div class="tfolder">${esc(name)}</div>`+items.map(row).join(""):"";
+  return fs.map(f=>sec(f.name,pairs.filter(([s])=>folderOf(s)===f.id))).join("")+sec("Zonder map",pairs.filter(([s])=>folderOf(s)===null))}
+function renderTodoAll(){
+  const open=[];sorted().forEach(s=>(s.todos||[]).filter(t=>!t.done||justDone.has(t.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).forEach(t=>open.push([s,t])));
+  const h=todoGroups(open,([s,t])=>todoRow(t,"",false,s));
+  $("todoAll").innerHTML=h||`<p class="tempty">Niets meer te doen.</p>`;
+  const done=[];students.forEach(s=>{if(inYear(s))(s.todos||[]).forEach(t=>{if(t.done&&!justDone.has(t.id)&&todoYear(t,s)===viewYear)done.push([s,t])})});done.sort((a,b)=>(b[1].doneAt||0)-(a[1].doneAt||0));
+  const tg=$("todoAllDoneToggle");tg.hidden=!done.length;tg.textContent=(allDoneOpen?"Verberg afgewerkt":"Afgewerkt tonen")+" ("+done.length+")";tg.setAttribute("aria-expanded",String(allDoneOpen));
+  $("todoAllDone").hidden=!allDoneOpen;
+  $("todoAllDone").innerHTML=allDoneOpen?todoGroups(done,([s,t])=>todoRow(t,fmtShort(isoOf(new Date(t.doneAt||Date.now()))),false,s)):"";
+}
+$("todoAllDoneToggle").addEventListener("click",()=>{allDoneOpen=!allDoneOpen;renderDash()});
+/* Lesson calendar: lessons follow a rhythm (the student's own, or the folder's), show Flemish school holidays struck through (if the folder wants that),
+   and can be cancelled, marked absent, moved or added. With a number of lessons, only lessons that took place count. */
+const MONTHS=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"],FREE_CACHE={},BASE_MEMO=new Map();
+const IC={check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',pen:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',x:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+let lp=null,stripKey="";
+function addDays(iso,n){const d=parseIso(iso);d.setDate(d.getDate()+n);return isoOf(d)}
+function dShort(iso){const d=parseIso(iso);return DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]}
+function cap(t){return t?t.charAt(0).toUpperCase()+t.slice(1):t}
+function carryRhythm(r){const n=normRhythm(r);return{...n,start:"",end:"",endType:n.endType==="date"?"year":n.endType}}
+/* Free days in Flemish part-time arts education: autumn, Christmas, carnival and Easter holidays, 11 November, Easter Monday, 1 May, Ascension Day and Whit Monday (vlaanderen.be) */
+function freeDays(yr){if(FREE_CACHE[yr])return FREE_CACHE[yr];const set=new Map(),a=+yr.slice(0,4),[h,k,p]=holidayStarts(yr),range=(st,n,nm)=>{for(let i=0;i<n;i++)set.set(addDays(st,i),nm)},one=(d,nm)=>{if(!set.has(d))set.set(d,nm)};
+  range(h,7,"herfstvakantie");range(k,14,"kerstvakantie");range(p,14,"paasvakantie");const em=isoOf(easterMonday(a+1)),es=addDays(em,-1);
+  range(addDays(es,-48),7,"krokusvakantie");one(em,"paasmaandag");one(addDays(es,39),"hemelvaart");one(addDays(es,50),"pinkstermaandag");one(a+"-11-11","wapenstilstand");one((a+1)+"-05-01","dag van de arbeid");
+  return FREE_CACHE[yr]=set}
+function freeName(iso){const m=+iso.slice(5,7);return m===7||m===8?"zomervakantie":freeDays(schoolYear(iso)).get(iso)||""}
+function inheritedRhythm(s,yr){const k=ykey(s,yr),e=s.years&&s.years[k]||{},f=e.folder&&folders.find(x=>x.id===e.folder),fr=f&&f.rhythms&&f.rhythms[k];
+  return fr?{...fr,src:"folder",fname:f.name}:{freq:"week",start:"",endType:"year",count:0,end:"",src:"default"}}
+function rhythmOf(s,yr){const e=s.years&&s.years[ykey(s,yr)]||{};return e.rhythm?{...e.rhythm,src:"own"}:inheritedRhythm(s,yr)}
+function rhythmLine(r){const t=[r.freq==="2week"?"Om de 2 weken":"Elke week"];if(r.start)t.push("vanaf "+fmtShort(r.start));
+  t.push(r.endType==="count"&&r.count?r.count+" lessen":r.endType==="date"&&r.end?"tot "+fmtShort(r.end):"tot 30 jun");return t.join(" · ")}
+function rhythmShort(r){if(r.freq==="loose")return"losse lessen";if(r.endType==="count"&&r.count)return r.count+" lessen"+(r.freq==="2week"?", om de 2 weken":"");
+  return(r.freq==="2week"?"om de 2 weken":"elke week")+(r.endType==="date"&&r.end?" tot "+fmtShort(r.end):"")}
+function baseDates(s,yr,wd,r){const op=yr==="open",sp=r.freq==="2week"?14:7;let stop,start;
+  if(op){start=r.start||today();stop=r.endType==="date"&&r.end?r.end:r.endType==="count"?addDays(start,sp*((r.count||0)+60)):addDays(today(),371);if(s.stopped&&s.stopped<stop)stop=s.stopped}
+  else{const[ya,yb]=yearBounds(yr);stop=r.endType==="date"&&r.end?r.end:(r.endType==="count"?yb:yb.slice(0,4)+"-06-30");start=r.start&&r.start>=ya&&r.start<=yb?r.start:ya}
+  const key=[yr,wd,r.freq,start,stop].join("|");
+  if(BASE_MEMO.has(key))return BASE_MEMO.get(key);const out=[],step=r.freq==="2week"?14:7;let d=onWeekday(start,wd,1);
+  for(let i=0;i<(op?500:60)&&d<=stop;i++,d=addDays(d,step))out.push(d);BASE_MEMO.set(key,out);return out}
+function lessonList(s,yr){const k=ykey(s,yr),e=s.years&&s.years[k]||{},r=rhythmOf(s,yr),wd=e.slot&&e.slot.day!=null?e.slot.day:null,[ya,yb]=boundsOf(s,yr),lim=k==="open"&&s.stopped&&s.stopped<yb?s.stopped:yb,moves=e.moves||{};
+  const canc=new Set(),own=new Set(),stat=new Set(),saved=new Set();s.notes.forEach(n=>{if(n.planned||n.date<ya||n.date>yb||(!n.status&&n.date>today()))return;own.add(n.date);if(n.status){stat.add(n.date);if(n.status==="cancelled")canc.add(n.date)}else saved.add(n.date)});
+  const map=new Map();
+  if(r.freq!=="loose"&&wd!=null)baseDates(s,k,wd,r).forEach(d=>{if(!moves[d])map.set(d,{date:d,kind:"base"})});
+  for(const f in moves){const t=moves[f];if(t>=ya&&t<=lim)map.set(t,{date:t,kind:"moved",from:f})}
+  (e.extra||[]).forEach(d=>{if(d>=ya&&d<=lim&&!map.has(d))map.set(d,{date:d,kind:"extra"})});
+  own.forEach(d=>{if(!map.has(d))map.set(d,{date:d,kind:"note"})});
+  let items=[...map.values()].sort((a,b)=>a.date<b.date?-1:1);
+  const hol=marksHol(s,k),keep=new Set(e.keep||[]);items.forEach(it=>{if(hol&&it.kind==="base"&&!keep.has(it.date)&&!stat.has(it.date)&&!saved.has(it.date))it.holiday=freeName(it.date)||""});
+  /* No school year and no end: the next 5 lessons that go ahead. Later dates only show if something was added or saved there. */
+  if(k==="open"&&r.freq!=="loose"&&r.endType!=="count"&&!(r.endType==="date"&&r.end)){let up=0;
+    const used=new Set([...(e.extra||[]),...s.notes.filter(n=>n.status||n.text.trim()).map(n=>n.date)]);
+    items=items.filter(it=>{if(up>=5&&it.kind==="base"&&!used.has(it.date))return false;if(!stat.has(it.date)&&!it.holiday&&!isOver(s,it.date))up++;return true})}
+  if(r.freq!=="loose"&&r.endType==="count"&&r.count>0){let held=0;items=items.filter(it=>{if(held>=r.count&&it.kind==="base")return false;if(!canc.has(it.date)&&!it.holiday)held++;return true})}
+  let c=0;items.forEach(it=>{it.cancelled=canc.has(it.date)||!!it.holiday;if(!it.cancelled)it.n=++c});return items}
+function lessonTime(s,date){const e=s.years&&s.years[ykey(s,schoolYear(date))]||{};return e.times&&e.times[date]||e.slot||null}
+function hasLessonOn(s,date){return lessonList(s,schoolYear(date)).some(x=>x.date===date)}
+function heldOn(s,date){return lessonList(s,schoolYear(date)).some(x=>x.date===date&&!x.holiday)}
+function countOf(r){return r.freq!=="loose"&&r.endType==="count"?r.count:0}
+function renderStrip(s){const st=$("strip"),yr=viewYear,tms=(s.years[ykey(s,viewYear)]||{}).times||{},[a,b]=boundsOf(s,yr),cnt=countOf(rhythmOf(s,yr)),t=today(),items=lessonList(s,yr).slice(),none=!items.length;
+  
+  let h="";
+  items.forEach(it=>{const d=it.date,off=ownOff(s,d),cls=["sc"];let top,state="",ico="";
+    if(it.cancelled){cls.push("st-off");top=it.holiday||"valt weg";ico=IC.x;state=it.holiday||(d>t?"gaat niet door":"ging niet door")}
+    else if(it.kind==="pick"){cls.push("st-free");top="geen les";state="geen geplande les"}
+    else{top=(cnt?it.n+"/"+cnt:"les "+it.n)+(tms[d]?" · "+tms[d].from:"");
+      if(off&&off.status==="absent"){cls.push("st-abs");top+=" afw.";state="afwezig"}
+      else if(isFinished(s,d)){cls.push("st-saved");ico=IC.check;state="afgelopen"}
+      else if(textNotes(s,d).length){cls.push("st-plan");state="tekst bewaard"}}
+    if(d===t)cls.push("today");
+    const title=cap(dayLabel(d))+(state?" · "+state:"")+(it.kind==="moved"?" · verplaatst van "+fmtShort(it.from):"");
+    h+=`<button class="${cls.join(" ")}" type="button" data-date="${d}" aria-current="${d===lessonDate}" title="${esc(title)}" aria-label="${esc(title)}"><span class="ln">${ico}${esc(top)}</span><span class="ld">${dShort(d)}</span></button>`});
+  h+=`<button class="sc add" type="button" data-add aria-label="Nieuwe les toevoegen" title="Nieuwe les toevoegen">+</button>`;
+  st.innerHTML=h;
+  const key=s.id+"|"+lessonDate+"|"+yr;if(key!==stripKey){stripKey=key;const c=st.querySelector('[aria-current="true"]');if(c)st.scrollLeft=Math.max(0,c.offsetLeft-st.clientWidth/2+c.offsetWidth/2)}}
+function closeLessons(){lp=null;const p=$("lesPanel");if(p){p.hidden=true;p.innerHTML=""}}
+function stripItem(s,date){return lessonList(s,viewYear).find(x=>x.date===date)||{date,kind:"pick"}}
+function renderLesPanel(s){const p=$("lesPanel");if(!lp||!s){closeLessons();return}
+  const d=lessonDate,it=stripItem(s,d),fut=isFuture(d),off=lessonOff(s,d),cnt=countOf(rhythmOf(s,viewYear)),[a,b]=boundsOf(s,viewYear);let h="";
+  if(lp.mode==="add"){const t=today(),def=t>=a&&t<=b?t:d;
+    const sl=s.slot;h=`<p class="dayoff-text">Nieuwe les voor ${esc(s.name)}</p><label>Datum<input type="date" id="lpDate" min="${a}" max="${b}" value="${def}"></label><label>Van<input type="time" id="lpFrom" value="${sl?sl.from:""}"></label><label>Tot<input type="time" id="lpTo" value="${sl?sl.to:""}"></label><div class="panel-actions"><button class="link" type="button" data-lp="close">Annuleren</button><button class="btn" type="button" data-lp="doadd">Toevoegen</button></div>`}
+  else if(lp.mode==="move"){h=`<p class="dayoff-text">Les van ${esc(dayLabel(d))} verplaatsen</p><label>Nieuwe datum<input type="date" id="lpMove" min="${a}" max="${b}"></label><div class="panel-actions"><button class="link" type="button" data-lp="menu">Terug</button><button class="btn" type="button" data-lp="domove">Verplaatsen</button></div>`}
+  else{h=`<p class="dayoff-text"><b>${esc(cap(dayLabel(d)))}</b>${(lt=>lt?" · "+lt.from+"–"+lt.to:"")(lessonTime(s,d))}${it.n?` · les ${it.n}${cnt?" van "+cnt:""}`:it.holiday?" · "+esc(it.holiday):""}${it.kind==="moved"?` · verplaatst van ${esc(fmtShort(it.from))}`:it.kind==="pick"?" · geen geplande les":""}</p>`;
+    const bs=[];
+    if(off)bs.push(`<button class="btn" type="button" data-lp="undo">${off.status==="absent"?"Toch aanwezig":(fut?"Gaat toch door":"Ging toch door")}</button>`);
+    else if(it.kind!=="pick"){h+=`<label class="dayoff-reason">Reden (niet verplicht)<input type="text" id="lpReason" placeholder="bv. ziek of vakantie"></label>`;
+      bs.push(`<button class="ghost" type="button" data-lp="cancelled">${fut?"Gaat niet door":"Ging niet door"}</button>`,`<button class="ghost" type="button" data-lp="absent">Afwezig</button>`)}
+    if(it.kind==="pick")bs.push(`<button class="btn" type="button" data-lp="addhere">Les toevoegen op deze dag</button>`);
+    if((!off||off.holiday)&&["base","extra","moved"].includes(it.kind))bs.push(`<button class="ghost" type="button" data-lp="move">Verplaatsen…</button>`);
+    if(it.kind==="moved")bs.push(`<button class="ghost" type="button" data-lp="unmove">Terug naar ${esc(fmtShort(it.from))}</button>`);
+    if(it.kind==="extra"||it.kind==="note")bs.push(`<button class="ghost" type="button" data-lp="remove" data-has="${s.notes.some(n=>n.date===d)?1:""}">Les verwijderen</button>`);
+    bs.push(`<button class="link" type="button" data-lp="close">Sluiten</button>`);
+    h+=`<div class="panel-actions">${bs.join("")}</div>`}
+  p.innerHTML=h+`<p class="err-msg" id="lpErr" hidden style="flex-basis:100%"></p>`;p.hidden=false}
+function setOff(s0,date,status,reason){const wasCanc=isOff(s0,date),wasHol=!!(lessonOff(s0,date)||{}).holiday,targets=(status==="cancelled"||(!status&&wasCanc&&!wasHol))?[...new Set([s0,...dayStudents(date).filter(x=>status?true:isOff(x,date))])]:[s0];
+  targets.forEach(s=>{const own=s.notes.filter(n=>n.date===date&&!n.planned);
+  if(!status){s.notes=s.notes.filter(n=>!(own.includes(n)&&n.status&&!n.text.trim()&&!n.pillars.length));s.notes.forEach(n=>{if(own.includes(n)&&n.status){delete n.status;delete n.reason;n.updatedAt=Date.now()}});keepHoliday(s,date)}
+  else{const n=own.find(x=>x.status),rs=(reason||"").trim();
+    /* An absent group member drops their copy of an upcoming group text; the others keep it */
+    const ts=status==="absent"&&isGroupStudent(s)&&!isOver(s,date)?textNotes(s,date):[],mine=joinText(ts),
+      drop=mine&&groupOthers(s).some(m=>joinText(textNotes(m,date))===mine)?ts:[];
+    if(n){n.status=status;n.reason=rs;n.updatedAt=Date.now()}else s.notes.push({id:newId(),date,text:"",pillars:[],createdAt:Date.now(),status,reason:rs});
+    s.notes=s.notes.filter(x=>!drop.includes(x))}
+  persist(s.id)});
+  closeLessons();renderAll()}
+function addExtra(s,date,from,to){const[a,b]=boundsOf(s,viewYear);if(!ISO_RE.test(date||"")||date<a||date>b)return isOpen(s)?"Kies een datum.":"Kies een datum in schooljaar "+yearShort(viewYear)+".";
+  if(from||to){if(!HHMM.test(from||"")||!HHMM.test(to||""))return"Vul een begin- en einduur in.";if(to<=from)return"Het einde moet na het begin liggen."}
+  const e=s.years[ykey(s,viewYear)];let ch=false;
+  const cur=lessonList(s,viewYear).find(x=>x.date===date);
+  if(!cur){e.extra=[...new Set([...(e.extra||[]),date])].sort();ch=true}
+  else if(cur.holiday){e.keep=[...new Set([...(e.keep||[]),date])].sort();ch=true}
+  if(from&&to){const sl=e.slot;if(sl&&sl.from===from&&sl.to===to){if(e.times&&e.times[date]){delete e.times[date];ch=true}}else{e.times={...(e.times||{}),[date]:{from,to}};ch=true}}
+  if(e.times&&!Object.keys(e.times).length)delete e.times;
+  if(ch)persist(s.id);setLessonDate(date);renderSidebar();return""}
+function moveLesson(s,from,to){const[a,b]=boundsOf(s,viewYear);if(!ISO_RE.test(to||"")||to<a||to>b)return isOpen(s)?"Kies een datum.":"Kies een datum in schooljaar "+yearShort(viewYear)+".";
+  const L=lessonList(s,viewYear),it=L.find(x=>x.date===from);if(!it||!["base","extra","moved"].includes(it.kind))return"Deze les kan niet verplaatst worden.";
+  if(to===from){closeLessons();return""}
+  if(L.some(x=>x.date===to&&!x.holiday))return"Op "+dayLabel(to)+" staat al een les.";
+  const e=s.years[ykey(s,viewYear)];e.moves={...(e.moves||{})};
+  if(it.kind==="base")e.moves[from]=to;else if(it.kind==="moved"){if(to===it.from)delete e.moves[it.from];else e.moves[it.from]=to}
+  else e.extra=(e.extra||[]).filter(x=>x!==from).concat(to).sort();
+  if(!Object.keys(e.moves).length)delete e.moves;
+  s.notes.forEach(n=>{if(n.date===from){n.date=to;n.updatedAt=Date.now()}});
+  if(e.times&&e.times[from]){e.times={...e.times,[to]:e.times[from]};delete e.times[from]}
+  persist(s.id);setLessonDate(to);renderSidebar();return""}
+$("strip").addEventListener("click",e=>{const s=current();if(!s)return;
+  if(e.target.closest("[data-add]")){const open=lp&&lp.mode==="add";closeSlot();closeDayOff();lp=open?null:{mode:"add"};renderLesPanel(s);return}
+  const c=e.target.closest("[data-date]");if(!c)return;const d=c.dataset.date;
+  if(d===lessonDate){const open=lp&&lp.mode!=="add";closeSlot();closeDayOff();lp=open?null:{mode:"menu"};renderLesPanel(s);return}
+  setLessonDate(d)});
+$("lessonDate").addEventListener("click",e=>{try{e.target.showPicker()}catch(_){}});
+$("lesPanel").addEventListener("click",e=>{const btn=e.target.closest("[data-lp]"),s=current();if(!btn||!s)return;const a=btn.dataset.lp,d=lessonDate,fail=m=>{const x=$("lpErr");if(m&&x){x.textContent=m;x.hidden=false}};
+  if(a==="close"){closeLessons();return}
+  if(a==="menu"||a==="move"){lp={mode:a};renderLesPanel(s);if(a==="move"&&$("lpMove"))$("lpMove").focus();return}
+  if(a==="cancelled"||a==="absent"){setOff(s,d,a,$("lpReason")?$("lpReason").value:"");return}
+  if(a==="undo"){setOff(s,d,"","");return}
+  if(a==="addhere"){fail(addExtra(s,d));return}
+  if(a==="doadd"){fail(addExtra(s,$("lpDate").value,$("lpFrom").value,$("lpTo").value));return}
+  if(a==="domove"){fail(moveLesson(s,d,$("lpMove").value));return}
+  if(a==="unmove"){fail(moveLesson(s,d,stripItem(s,d).from));return}
+  if(a==="remove"){const go=()=>{const y=s.years[ykey(s,viewYear)];y.extra=(y.extra||[]).filter(x=>x!==d);if(!y.extra.length)delete y.extra;if(y.times){delete y.times[d];if(!Object.keys(y.times).length)delete y.times}s.notes=s.notes.filter(n=>n.date!==d);
+    const dr=drafts.get(s.id);if(dr&&dr.date===d)drafts.delete(s.id);stash.delete(s.id+"|"+d);persist(s.id);setLessonDate(defaultDate(s));renderSidebar()};
+    if(btn.dataset.has)arm(btn,"Les verwijderen",go,"Tik nog eens: les en notities wissen");else go()}});
+$("lesPanel").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;const b=$("lesPanel").querySelector('[data-lp="doadd"],[data-lp="domove"]');if(b){e.preventDefault();b.click()}});
+function fillRhythm(s){const op=isOpen(s),r=rhythmOf(s,viewYear),fy=yearFolderOf(s),[a,b]=op?["",""]:yearBounds(viewYear);$("slotPanel").dataset.fy=fy?"1":"";
+  setMode(!fy&&r.freq==="loose"?"loose":"periodic");$("rhFreq").value=r.freq==="2week"?"2week":"week";$("rhStart").value=r.start||"";$("rhEnd").value=r.endType;$("rhCount").value=r.count||"";$("rhDate").value=r.end||"";
+  ["rhStart","rhDate"].forEach(id=>{$(id).min=a;$(id).max=b});
+  $("rhEnd").querySelector('[value="year"]').textContent=op?"Doorlopend":"Einde schooljaar";fillSlotNote(fy,r);
+  $("slotErr").hidden=true;syncRhythm()}
+/* In a Schooljaar folder the pop-up only sets day and time: the rhythm belongs to the folder */
+function syncRhythm(){const fy=$("slotPanel").dataset.fy==="1",loose=!fy&&$("slotPanel").dataset.mode==="loose",et=$("rhEnd").value;$("rhPeriodic").hidden=loose;$("rhModeRow").hidden=fy;["rhFreqWrap","rhStartWrap","rhEndWrap"].forEach(id=>{$(id).hidden=fy});$("rhCountWrap").hidden=fy||et!=="count";$("rhDateWrap").hidden=fy||et!=="date"}
+function fillSlotNote(fy,r){const own=r.src==="own";$("slotNote").hidden=!fy;if(!fy)return;$("slotNoteText").textContent=(own?"Eigen ritme: "+(r.freq==="loose"?"losse lessen":rhythmLine(r)):rhythmLine(r))+" ·";$("slotNoteReset").hidden=!own}
+$("slotNoteGo").addEventListener("click",()=>{const s=current(),f=s&&yearFolderOf(s);if(!f)return;closeSlot();openFolderDlg(f,viewYear)});
+$("slotNoteReset").addEventListener("click",()=>{const s=current();if(!s)return;const e=s.years[ykey(s,viewYear)];if(!e)return;delete e.rhythm;if(!hasDraft(s.id))lessonDate=defaultDate(s);fillRhythm(s);renderAll();persist(s.id)});
+function setMode(m){$("slotPanel").dataset.mode=m;document.querySelectorAll("#rhMode [data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));syncRhythm()}
+$("rhMode").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(b){setMode(b.dataset.mode);$("slotErr").hidden=true}});
+["rhFreq","rhEnd"].forEach(id=>$(id).addEventListener("change",syncRhythm));
+/* Keyboard shortcuts (press ? for the list) */
+let keysReturn=null;
+function openKeys(){keysReturn=document.activeElement;$("keysModal").hidden=false;document.body.style.overflow="hidden";$("keysClose").focus()}
+function closeKeys(){$("keysModal").hidden=true;document.body.style.overflow="";if(keysReturn&&keysReturn.focus)keysReturn.focus();keysReturn=null}
+$("keysClose").addEventListener("click",closeKeys);
+$("keysModal").addEventListener("click",e=>{if(e.target===$("keysModal"))closeKeys()});
+function isTyping(t){return!!t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))}
+/* Escape is handled here first and kept inside the page, so focus never jumps out to the viewer around it */
+function keepFocusHere(){const v=$("keyHome");if(v)v.focus({preventScroll:true});setTimeout(()=>{if(!document.hasFocus()){try{window.focus()}catch(_){}if(v)v.focus({preventScroll:true})}},60)}
+window.addEventListener("keydown",e=>{if(e.key!=="Escape"||!uid)return;e.preventDefault();e.stopImmediatePropagation();
+  const t=e.target;
+  if(!$("keysModal").hidden){closeKeys();return}
+  
+  if(!$("folderModal").hidden){closeFolderDlg();return}
+  if(!$("addForm").hidden){openPanel(null);return}
+  if(t&&t.dataset&&t.dataset.todoInput)t.dataset.cancel="1";
+  if(isTyping(t)){t.blur();keepFocusHere();return}
+  if(!$("clock").hidden){stopLesson();$("recBtn").focus();return}
+  if(groupOpen){closeGroup();keepFocusHere();return}
+  if(dashOpen){closeDash();keepFocusHere();return}
+  keepFocusHere()},true);
+document.addEventListener("keydown",e=>{if(e.defaultPrevented||!uid)return;const t=e.target,typing=isTyping(t),keysOpen=!$("keysModal").hidden||!$("folderModal").hidden,clockOpen=!$("clock").hidden;
+  if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){
+    
+    
+    if(groupOpen&&!dashOpen&&!keysOpen&&!clockOpen){e.preventDefault();if(typing)t.blur();$("gSave").click();return}
+    if(!keysOpen&&!clockOpen&&!dashOpen&&current()){e.preventDefault();if(typing)t.blur();$("saveLesson").click()}return}
+  if(e.key==="Escape")return;
+  if(typing||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==="?"){e.preventDefault();keysOpen?closeKeys():openKeys();return}
+  if(keysOpen)return;
+  const k=e.key.toLowerCase();
+  if(k==="k"){e.preventDefault();if(clockOpen){stopLesson();$("recBtn").focus()}else $("recBtn").click();return}
+  if(clockOpen)return;
+  if(k==="o"){e.preventDefault();$("dashBtn").click();return}
+  if(groupOpen&&!dashOpen&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();stepGroup(e.key==="ArrowLeft"?-1:1);return}
+  const s=current();if(dashOpen||!s||$("view").hidden)return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stepLesson(e.key==="ArrowLeft"?-1:1);return}
+  if(e.shiftKey)return;
+  if(k==="n"){e.preventDefault();const n=$("noteText");n.focus();const l=n.value.length;n.setSelectionRange(l,l);return}
+  if(k==="t"){e.preventDefault();if($("todoAddRow").hidden)$("todoOpen").click();else $("todoInput").focus();return}
+  
+  if(k==="v"){e.preventDefault();goNext();return}
+  
+  });
+/* Up/down arrow keys step through students, unless you're typing or a window is open */
+document.addEventListener("keydown",e=>{if(!uid||(e.key!=="ArrowUp"&&e.key!=="ArrowDown")||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(dashOpen||groupOpen||!$("clock").hidden||!$("keysModal").hidden||!$("folderModal").hidden||!current())return;
+  e.preventDefault();stepStudent(e.key==="ArrowUp"?-1:1)});
+function closeDayOff(){$("dayOffPanel").hidden=true;$("dayOffBtn").setAttribute("aria-expanded","false")}
+$("dayOffBtn").addEventListener("click",()=>{
+  if(!$("dayOffPanel").hidden){closeDayOff();return}
+  closeSlot();closeLessons();$("dayOffReason").value="";$("dayOffPanel").hidden=false;$("dayOffBtn").setAttribute("aria-expanded","true");renderDayOff();
+  if(!$("dayOffReasonWrap").hidden)$("dayOffReason").focus()});
+$("dayOffClose").addEventListener("click",()=>{closeDayOff();$("dayOffBtn").focus()});
+$("dayOffGo").addEventListener("click",()=>{
+  const date=lessonDate,reason=$("dayOffReason").value.trim();
+  dayStudents(date).forEach(s=>{if(isOff(s,date))return;
+    s.notes.push({id:newId(),date,text:"",pillars:[],createdAt:Date.now(),status:"cancelled",reason});persist(s.id)});
+  closeDayOff();renderAll()});
+$("dayOffUndo").addEventListener("click",e=>{const btn=e.currentTarget;
+  arm(btn,"Ongedaan maken",()=>{delete btn.dataset.armed;btn.textContent="Ongedaan maken";const date=lessonDate;
+    dayStudents(date).forEach(s=>{if(!isOff(s,date))return;
+      s.notes=s.notes.filter(n=>!(n.date===date&&n.status==="cancelled"&&!n.text.trim()&&!n.pillars.length));
+      s.notes.forEach(n=>{if(n.date===date&&n.status==="cancelled"){delete n.status;delete n.reason}});keepHoliday(s,date);persist(s.id)});
+    closeDayOff();renderAll()},"Tik nog eens om ongedaan te maken")});
+function closeSlot(){$("slotPanel").hidden=true;$("slotBtn").setAttribute("aria-expanded","false");$("slotErr").hidden=true}
+$("slotBtn").addEventListener("click",()=>{const s=current();if(!s)return;
+  if(!$("slotPanel").hidden){closeSlot();return}
+  closeDayOff();closeLessons();
+  $("slotDay").value=s.slot&&s.slot.day!=null?String(s.slot.day):"";$("slotFrom").value=s.slot?s.slot.from:"";$("slotTo").value=s.slot?s.slot.to:"";fillRhythm(s);
+  $("slotPanel").hidden=false;$("slotBtn").setAttribute("aria-expanded","true");$("slotFrom").focus()});
+$("slotSave").addEventListener("click",()=>{const s=current();if(!s)return;
+  const err=$("slotErr"),fail=m=>{err.textContent=m;err.hidden=false};
+  const fy=$("slotPanel").dataset.fy==="1";
+  if(!fy&&$("slotPanel").dataset.mode==="loose"){s.slot=null;s.years[ykey(s,viewYear)].rhythm=normRhythm({freq:"loose"});
+    if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id);return}
+  const from=$("slotFrom").value,to=$("slotTo").value,day=$("slotDay").value;
+  if(day===""){fail("Kies een dag.");return}
+  if(!HHMM.test(from)||!HHMM.test(to)){fail("Vul een begin- en einduur in.");return}
+  if(to<=from){fail("Het einde moet na het begin liggen.");return}
+  if(fy){s.slot=normSlot({day,from,to});if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id);return}
+  const r=normRhythm({freq:$("rhFreq").value,start:$("rhStart").value,endType:$("rhEnd").value,count:$("rhCount").value,end:$("rhDate").value});
+  if(r.endType==="count"&&!r.count){fail("Vul het aantal lessen in.");return}
+  if(r.endType==="date"&&!r.end){fail("Kies de datum van de laatste les.");return}
+  if(isOpen(s)&&!r.start)r.start=today();
+  s.slot=normSlot({day,from,to});const e=s.years[ykey(s,viewYear)];
+  {const inh=normRhythm(inheritedRhythm(s,viewYear));if(JSON.stringify(inh)===JSON.stringify(r))delete e.rhythm;else e.rhythm=r}
+  if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id)});
+$("slotClear").addEventListener("click",()=>{const s=current();if(!s)return;s.slot=null;const e=s.years[ykey(s,viewYear)];if(e)delete e.rhythm;closeSlot();renderAll();persist(s.id)});
+
+/* Overzicht: what still needs attention before the next lesson day */
+let dashOpen=true,dashReady=false;
+function lessonsOn(date){if(!parseIso(date))return[];return[...students.values()].filter(s=>hasYear(s,schoolYear(date))&&lessonTime(s,date)&&heldOn(s,date)).sort((a,b)=>mins(lessonTime(a,date).from)-mins(lessonTime(b,date).from)||byName(a,b))}
+function stepLessonDay(date,dir){const d=parseIso(date);for(let i=0;i<21;i++){d.setDate(d.getDate()+dir);if(lessonsOn(isoOf(d)).length)return isoOf(d)}return date}
+function clampToYear(t){const[a,b]=yearBounds(viewYear);return t<a?a:t>b?b:t}
+function firstLessonDay(){const t=clampToYear(today());return lessonsOn(t).length?t:stepLessonDay(t,1)}
+function nowMins(){const n=new Date();return n.getHours()*60+n.getMinutes()}
+function lastLessonDate(s){const c=lessonList(s,viewYear).filter(x=>!x.holiday&&isOver(s,x.date));return c.length?c[c.length-1].date:null}
+function attention(){return withYear(schoolYear(today()),attentionNow)}
+function attentionNow(){const day=firstLessonDay(),t=today(),[ya]=yearBounds(viewYear);
+  const lessonState=(s,date)=>({skip:s.notes.some(n=>n.date===date&&n.status),done:textNotes(s,date).length>0});
+  const noPlan=lessonsOn(day).filter(s=>{const st=lessonState(s,day);return!st.skip&&!st.done&&!isOver(s,day)});
+  const unsaved=[];students.forEach(s=>{if(!inYear(s)||s.stopped)return;const l=lastLessonDate(s);if(!l||(isOpen(s)?viewYear!==schoolYear(t):(l<ya||schoolYear(l)!==viewYear)))return;const st=lessonState(s,l);if(!st.skip&&!st.done)unsaved.push([s,l])});
+  unsaved.sort((a,b)=>a[1]===b[1]?startKey(a[0])-startKey(b[0])||byName(a[0],b[0]):(a[1]<b[1]?1:-1));
+  let todosDue=0;students.forEach(s=>{if(inYear(s))(s.todos||[]).forEach(x=>{if(!x.done)todosDue++})});
+  /* Students without a lesson series and nothing new planned: a reminder to send them a message at 3, 6 and 10 weeks after their last lesson.
+     "Bericht gestuurd" hides it until the next step; after 10 weeks no more reminders. A new lesson starts over. */
+  const quiet=[];students.forEach(s=>{if(!inYear(s)||s.stopped||(isOpen(s)&&viewYear!==schoolYear(t)))return;const L=lessonList(s,viewYear);if(L.some(x=>x.kind==="base")||L.some(x=>x.date>t&&!x.cancelled))return;
+    const held=L.filter(x=>!x.cancelled&&x.date<=t);if(!held.length)return;const last=held[held.length-1].date,days=daysBetween(last,t),due=days>=70?3:days>=42?2:days>=21?1:0,
+      sent=s.texted&&s.texted.last===last?Number(s.texted.stage)||0:0;if(due>sent)quiet.push([s,last,due])});
+  quiet.sort((a,b)=>a[1]<b[1]?-1:1);
+  return{day,noPlan,unsaved,todosDue,quiet}}
+const QUIET_WEEKS=[0,3,6,10];
+function chip(s,date,label){return`<button class="dash-chip" type="button" data-dash-go="${esc(s.id)}"${date?` data-date="${esc(date)}"`:""}>${label?`<small>${esc(label)}</small>`:""}${esc(s.name)}</button>`}
+/* Back-up: download everything as one file, restore from it, reminder after 30 days */
+const BACKUP_DAYS=30;let restoreData=null;
+function saveFile(name,text){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+function backupDue(){return mode!=="loading"&&students.size>0&&(!lastBackup||Date.now()-lastBackup>BACKUP_DAYS*864e5)}
+function backupMsg(t,ok){const m=$("backupMsg");m.textContent=t||"";m.hidden=!t;m.classList.toggle("ok",!!ok)}
+function downloadBackup(){backupMsg("");
+  const data=JSON.stringify({app:"Lesweb",version:1,exportedAt:new Date().toISOString(),folders,students:[...students.values()].map(s=>({id:s.id,...body(s)}))},null,1);
+  try{saveFile("lesweb-backup-"+today()+".json",data);lastBackup=Date.now();persistMeta();renderTodoCount();renderDash();backupMsg("Back-up gedownload.",true)}
+  catch(e){console.error(e);backupMsg("Downloaden lukte niet.")}}
+function renderBackup(){const d=lastBackup?new Date(lastBackup):null;
+  $("backupInfo").textContent=d?"Laatste back-up: "+fmtDate(isoOf(d))+".":"Nog geen back-up gemaakt.";
+  $("restoreConfirm").hidden=!restoreData;if(restoreData)$("restoreText").textContent=restoreData.summary}
+$("restoreBtn").addEventListener("click",()=>{backupMsg("");$("restoreFile").value="";$("restoreFile").click()});
+$("restoreFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o||o.app!=="Lesweb"||!Array.isArray(o.students))throw 0;
+    const list=o.students.filter(d=>d&&d.id&&d.name),when=o.exportedAt?fmtDate(isoOf(new Date(o.exportedAt))):"onbekende datum";
+    restoreData={o,list,summary:"Back-up van "+when+" met "+list.length+" leerling"+(list.length===1?"":"en")+". Leerlingen uit de back-up krijgen de versie uit het bestand terug; leerlingen die er niet in zitten blijven gewoon staan."};
+    renderBackup()}
+  catch(_){restoreData=null;renderBackup();backupMsg("Dit bestand is geen back-up van Lesweb.")}});
+$("restoreCancel").addEventListener("click",()=>{restoreData=null;renderBackup()});
+$("restoreGo").addEventListener("click",e=>{if(!restoreData)return;arm(e.currentTarget,"Terugzetten",()=>{const{o,list}=restoreData;restoreData=null;
+  list.forEach(d=>{const id=String(d.id);students.set(id,normalize(id,d));drafts.delete(id);persist(id)});
+  const map=new Map(folders.map(f=>[f.id,f]));normFolders(o.folders).forEach(f=>map.set(f.id,f));folders=[...map.values()];persistMeta();
+  ensureSelection();renderAll();backupMsg(list.length+" leerling"+(list.length===1?"":"en")+" teruggezet.",true)},"Tik nog eens om terug te zetten")});
+$("dash").addEventListener("click",e=>{if(e.target.closest("[data-backup-save]"))downloadBackup()});
+function renderDash(){withYear(schoolYear(today()),renderDashNow)}
+function renderDashNow(){$("dashBackup").hidden=!dashReady;
+  if(!dashReady){$("dashSub").textContent="";$("dashTodos").hidden=true;$("dashBody").innerHTML=`<p class="dash-ok">Je leerlingen worden geladen…</p>`;return}
+  const a=attention(),isToday=a.day===today();
+  $("dashSub").hidden=true;
+  let html="";
+  if(backupDue())html+=`<div class="dash-card remind"><h3>Tijd voor een back-up</h3><p class="dash-text">${lastBackup?"Je laatste back-up is van "+esc(fmtDate(isoOf(new Date(lastBackup))))+".":"Je hebt nog geen back-up van je gegevens."} Bewaar er één buiten de app, bijvoorbeeld in iCloud Drive.</p><div class="backup-actions"><button class="btn" type="button" data-backup-save>Back-up downloaden</button></div></div>`;
+  if(a.noPlan.length)html+=`<div class="dash-card"><h3>Nog geen plan <span class="tcount">${a.noPlan.length}</span></h3><div class="dash-names">${a.noPlan.map(s=>chip(s,a.day,s.slot&&s.slot.from)).join("")}</div></div>`;
+  if(a.unsaved.length)html+=`<div class="dash-card"><h3>Nog geen notities <span class="tcount">${a.unsaved.length}</span></h3><div class="dash-names">${a.unsaved.map(([s,l])=>chip(s,l,fmtShort(l))).join("")}</div></div>`;
+  if(a.quiet.length)html+=`<div class="dash-card"><h3>Al 3 weken geen les <span class="tcount">${a.quiet.length}</span></h3><div class="quiet-list">${a.quiet.map(([s,l,st])=>`<div class="quiet-row">${chip(s,null,fmtShort(l)+(st>1?" · "+QUIET_WEEKS[st]+" weken":""))}<button class="ghost quiet-done" type="button" data-texted="${esc(s.id)}" data-last="${esc(l)}" data-stage="${st}">Bericht gestuurd</button></div>`).join("")}</div></div>`;
+  renderTodoAll();const open=openTodos().length,doneAny=!$("todoAllDoneToggle").hidden;
+  $("dashTodos").hidden=!open;$("dashTodoCount").textContent=open?String(open):"";
+  if(!html&&!open)html=`<div class="dash-empty"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14.5 24.5l6.5 6.5 13-13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="dash-empty-t">Alles is bij. Goed bezig!</p><p class="dash-empty-s">Er staat niets meer open.</p></div>`;
+  $("dashBody").innerHTML=html;renderBackup()}
+function openDash(){dashOpen=true;groupOpen=null;allDoneOpen=false;closeDayOff();closeSlot();renderAll();window.scrollTo(0,0)}
+function closeDash(){dashOpen=false;renderAll()}
+function goStudent(id,date){const y=schoolYear(today());dashOpen=false;if(id===selectedId&&(isOpen(students.get(id))||y===viewYear))renderAll();else select(id,y);if(date)setLessonDate(date)}
+$("dashBtn").addEventListener("click",()=>{dashOpen?closeDash():openDash()});
+$("dash").addEventListener("click",e=>{
+  const tx=e.target.closest("[data-texted]");if(tx){const s=students.get(tx.dataset.texted);if(s){s.texted={last:tx.dataset.last,stage:Number(tx.dataset.stage)};persist(s.id);renderDash();renderTodoCount()}return}
+  const g=e.target.closest("[data-dash-go]");if(g){goStudent(g.dataset.dashGo,g.dataset.date);return}
+  });
+function lessonGroup(s){if(!s.slot||s.slot.day==null)return[s];return[...students.values()].filter(x=>inYear(x)&&isOpen(x)===isOpen(s)&&x.slot&&x.slot.day===s.slot.day&&x.slot.from===s.slot.from&&x.slot.to===s.slot.to).sort(byName)}
+/* Songs per student: in progress until ticked */
+/* Songs of a group lesson are shared: adding, ticking off, deleting and ordering apply to every student in the group */
+function songTargets(s){return isGroupStudent(s)?lessonGroup(s):[s]}
+const sameTitle=(a,b)=>a.toLowerCase()===b.toLowerCase();
+function addSongTo(list,title,from){list.forEach(m=>{if(!m.songs)m.songs=[];if(m.songs.some(x=>!x.done&&sameTitle(x.title,title)))return;const[op]=songsOf(m);
+  m.songs.push({id:newId(),title,from,done:false,createdAt:Date.now(),pos:op.length?songPos(op[op.length-1])+1:Date.now()});persist(m.id)})}
+function toggleSongIn(list,title,wasDone,date){list.forEach(m=>{const x=(m.songs||[]).find(y=>!!y.done===wasDone&&sameTitle(y.title,title));if(!x)return;const[op,dn]=songsOf(m);
+  x.done=!wasDone;if(x.done){x.doneOn=date;x.pos=dn.length?songPos(dn[0])-1:0}else{delete x.doneOn;x.pos=op.length?songPos(op[op.length-1])+1:0}persist(m.id)})}
+function deleteSongIn(list,title,done){list.forEach(m=>{const n=(m.songs||[]).length;m.songs=(m.songs||[]).filter(y=>!(!!y.done===done&&sameTitle(y.title,title)));if(m.songs.length!==n)persist(m.id)})}
+function orderSongsIn(list,titles,done){list.forEach(m=>{titles.forEach((t,i)=>{const x=(m.songs||[]).find(y=>!!y.done===done&&sameTitle(y.title,t));if(x)x.pos=i});persist(m.id)})}
+function songPos(x){return typeof x.pos==="number"?x.pos:(x.createdAt||0)}
+function songsOf(s){const all=s.songs||[],by=(a,b)=>songPos(a)-songPos(b);
+  return[all.filter(x=>!x.done&&(isOpen(s)||schoolYear(x.from)<=viewYear)).sort(by),all.filter(x=>x.done&&(isOpen(s)||schoolYear(x.doneOn)===viewYear)).sort(by)]}
+function songRow(x){return`<div class="todo song${x.done?" done":""}" data-id="${esc(x.id)}" data-group="${x.done?"done":"open"}"><button class="grip" type="button" data-grip aria-label="Verplaats ${esc(x.title)} (pijltjestoetsen)"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></g></svg></button><button class="tcheck round" type="button" role="checkbox" aria-checked="${x.done}" data-song="${esc(x.id)}" aria-label="${esc(x.title)}, ${x.done?"afgewerkt":"bezig"}">${CHECKBOX}</button><span class="ttext">${esc(x.title)}</span><button class="tdel" type="button" data-del-song="${esc(x.id)}" aria-label="Nummer verwijderen">×</button></div>`}
+function renderSongs(s){const[open,done]=songsOf(s);$("songShared").hidden=!isGroupStudent(s);
+  $("songList").innerHTML=open.length||done.length?open.concat(done).map(songRow).join(""):`<p class="song-empty">Nog geen nummers.</p>`;
+  const mine=new Set(open.map(x=>x.title.toLowerCase())),seen=new Map();
+  students.forEach(t=>(t.songs||[]).forEach(x=>{const k=x.title.toLowerCase();if(!mine.has(k)&&!seen.has(k))seen.set(k,x.title)}));
+  $("songSuggest").innerHTML=[...seen.values()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})).map(t=>`<option value="${esc(t)}"></option>`).join("")}
+function addSong(){const s=current(),inp=$("songInput"),title=inp.value.trim().replace(/\s+/g," ");if(!s||!title)return;
+  if(!s.songs)s.songs=[];
+  addSongTo(songTargets(s),title,lessonDate);
+  inp.value="";renderSongs(s);inp.focus()}
+$("songAdd").addEventListener("click",addSong);
+$("songInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addSong()}});
+let sdrag=null;
+function saveSongOrder(group){const s=current();if(!s)return;const ids=[...$("songList").querySelectorAll(`.song[data-group="${group}"]`)].map(r=>r.dataset.id);
+  orderSongsIn(songTargets(s),ids.map(id=>((s.songs||[]).find(y=>y.id===id)||{}).title).filter(Boolean),group==="done")}
+$("songList").addEventListener("pointerdown",e=>{const g=e.target.closest("[data-grip]");if(!g||e.button>0)return;const row=g.closest(".song");
+  e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(_){}sdrag={row,group:row.dataset.group,moved:false};row.classList.add("dragging")});
+$("songList").addEventListener("pointermove",e=>{if(!sdrag)return;const el=document.elementFromPoint(e.clientX,e.clientY),over=el&&el.closest(".song");
+  if(!over||over===sdrag.row||over.dataset.group!==sdrag.group)return;const r=over.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;
+  const ref=after?over.nextSibling:over;if(ref!==sdrag.row){over.parentNode.insertBefore(sdrag.row,ref);sdrag.moved=true}});
+function endSongDrag(){if(!sdrag)return;const d=sdrag;sdrag=null;d.row.classList.remove("dragging");if(d.moved)saveSongOrder(d.group)}
+$("songList").addEventListener("pointerup",endSongDrag);$("songList").addEventListener("pointercancel",endSongDrag);
+$("songList").addEventListener("keydown",e=>{const g=e.target.closest("[data-grip]");if(!g||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();
+  const row=g.closest(".song"),sib=e.key==="ArrowUp"?row.previousElementSibling:row.nextElementSibling;if(!sib||sib.dataset.group!==row.dataset.group)return;
+  row.parentNode.insertBefore(row,e.key==="ArrowUp"?sib:sib.nextSibling);g.focus();saveSongOrder(row.dataset.group)});
+$("songList").addEventListener("click",e=>{const s=current();if(!s)return;
+  const c=e.target.closest("[data-song]");if(c){const x=(s.songs||[]).find(y=>y.id===c.dataset.song);if(!x)return;
+    toggleSongIn(songTargets(s),x.title,!!x.done,lessonDate);renderSongs(s);return}
+  const d=e.target.closest("[data-del-song]");if(d)arm(d,"×",()=>{const x=(s.songs||[]).find(y=>y.id===d.dataset.delSong);if(x)deleteSongIn(songTargets(s),x.title,!!x.done);renderSongs(s)},"Wissen?")});
+/* Group lessons: one shared note for everyone in the group, a personal line per student, and absence in one tap */
+let gStripKey="";
+function groupMembers(key){return sorted().filter(s=>slotKey(s)===key)}
+function groupDates(ms){return[...new Set(ms.flatMap(m=>lessonList(m,viewYear).map(x=>x.date)))].sort()}
+function loadGroup(ms,date){const fut=isFuture(date),textOf=m=>joinText(textNotes(m,date));let shared=null,pillars=[];
+  for(const m of ms){const n=textNotes(m,date).find(x=>typeof x.gshared==="string");if(n){shared=n.gshared;pillars=n.pillars;break}}
+  /* Later dates hold the group's text. Today or earlier it is shared only when everyone has the same, else it is personal. */
+  if(shared===null){const here=ms.filter(m=>!lessonOff(m,date)),texts=here.map(textOf);
+    shared=(fut?texts.find(Boolean):texts.every(x=>x===texts[0])&&texts[0])||"";
+    const m=shared&&here.find(x=>textOf(x)===shared);if(m)pillars=textNotes(m,date).flatMap(n=>n.pillars)}
+  const personal={};
+  if(!fut)ms.forEach(m=>{const t=textOf(m);personal[m.id]=shared&&t.startsWith(shared)?t.slice(shared.length).trim():t});
+  return{shared,pillars:new Set(pillars),personal}}
+function gDirty(d){if(!d)return false;const b=d.base;return d.shared.trim()!==b.shared.trim()||!sameSet(d.pillars,b.pillars)||Object.keys({...d.personal,...b.personal}).some(i=>(d.personal[i]||"").trim()!==(b.personal[i]||"").trim())}
+function gDraft(key,date,ms){const k=key+"#"+date;let d=gdrafts.get(k);if(!d||!gDirty(d)){const b=loadGroup(ms,date);d={shared:b.shared,pillars:new Set(b.pillars),personal:{...b.personal},base:b};gdrafts.set(k,d)}return d}
+function curGDraft(){return groupOpen?gdrafts.get(groupOpen.key+"#"+groupOpen.date):null}
+function growG(){const t=$("gText");t.style.height="auto";t.style.height=Math.max(96,t.scrollHeight+2)+"px"}
+function renderGroup(){const g=groupOpen,ms=groupMembers(g.key);if(!ms.length){groupOpen=null;renderAll();return}
+  const date=g.date,fut=isFuture(date),d=gDraft(g.key,date,ms),t=today();
+  $("gName").textContent="Groepsles "+slotText(ms[0].slot);$("gMembers").textContent=ms.map(m=>m.name).join(", ");
+  const ds=groupDates(ms);if(!ds.includes(date)){ds.push(date);ds.sort()}
+  let n=0,h="";ds.forEach(x=>{const canc=ms.every(m=>{const o=lessonOff(m,x);return o&&o.status==="cancelled"}),pres=ms.filter(m=>hasLessonOn(m,x)&&!lessonOff(m,x)),fin=pres.length&&pres.every(m=>isFinished(m,x)),has=ms.some(m=>textNotes(m,x).length);
+    const cls=["sc"];let top,ico="";if(canc){cls.push("st-off");top="valt weg";ico=IC.x}else{top="les "+(++n);if(fin){cls.push("st-saved");ico=IC.check}else if(has){cls.push("st-plan")}}
+    if(x===t)cls.push("today");
+    h+=`<button class="${cls.join(" ")}" type="button" data-gdate="${x}" aria-current="${x===date}" title="${esc(cap(dayLabel(x)))}"><span class="ln">${ico}${esc(top)}</span><span class="ld">${dShort(x)}</span></button>`});
+  const st=$("gStrip");st.innerHTML=h;const sk=g.key+"|"+date;if(sk!==gStripKey){gStripKey=sk;const c=st.querySelector('[aria-current="true"]');if(c)st.scrollLeft=Math.max(0,c.offsetLeft-st.clientWidth/2+c.offsetWidth/2)}
+  $("gHint").textContent=dayLabel(date);
+  const ta=$("gText");ta.placeholder=fut?"Wat wil je deze les samen doen?":"Wat deden jullie samen, wat viel op?";if(document.activeElement!==ta)ta.value=d.shared;growG();
+    if(!$("gRows").contains(document.activeElement))$("gRows").innerHTML=ms.map(m=>{const off=lessonOff(m,date),abs=!!(off&&off.status==="absent"),canc=!!(off&&off.status==="cancelled");
+    return`<div class="grow${off?" off":""}"><button class="gname" type="button" data-gopen="${esc(m.id)}">${esc(m.name)}</button>${canc?`<span class="small">valt weg</span>`:`<button class="link foot-link gabs" type="button" data-gabs="${esc(m.id)}" aria-pressed="${abs}">Afwezig</button>`}${fut?"":`<input type="text" class="gpers" data-gpers="${esc(m.id)}" placeholder="Persoonlijke notitie" maxlength="500" value="${esc(d.personal[m.id]||"")}"${off?" disabled":""}>`}</div>`}).join("");
+  renderGSongs(ms);$("gDirty").hidden=!gDirty(d);const sv=$("gSave");if(!sv.classList.contains("done"))sv.textContent=saveLabel();$("gErr").hidden=true}
+function groupSongs(ms){const open=new Map(),done=new Map();ms.forEach(m=>{const[o,d]=songsOf(m);o.forEach(x=>{const k=x.title.toLowerCase();if(!open.has(k))open.set(k,x)});d.forEach(x=>{const k=x.title.toLowerCase();if(!done.has(k))done.set(k,x)})});
+  open.forEach((_,k)=>done.delete(k));return[[...open.values()],[...done.values()]]}
+function renderGSongs(ms){const[o,d]=groupSongs(ms);$("gSongList").innerHTML=o.length||d.length?o.concat(d).map(x=>`<div class="todo song${x.done?" done":""}"><button class="tcheck round" type="button" role="checkbox" aria-checked="${!!x.done}" data-gsong="${esc(x.title)}" data-done="${x.done?1:""}" aria-label="${esc(x.title)}, ${x.done?"afgewerkt":"bezig"}">${CHECKBOX}</button><span class="ttext">${esc(x.title)}</span><button class="tdel" type="button" data-gdel="${esc(x.title)}" data-done="${x.done?1:""}" aria-label="Nummer verwijderen">×</button></div>`).join(""):`<p class="song-empty">Nog geen nummers.</p>`}
+function gAddSong(){const g=groupOpen,inp=$("gSongInput"),title=inp.value.trim().replace(/\s+/g," ");if(!g||!title)return;addSongTo(groupMembers(g.key),title,g.date);inp.value="";renderGroup();inp.focus()}
+$("gSongAdd").addEventListener("click",gAddSong);
+$("gSongInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();gAddSong()}});
+$("gSongList").addEventListener("click",e=>{const g=groupOpen;if(!g)return;const ms=groupMembers(g.key);
+  const c=e.target.closest("[data-gsong]");if(c){toggleSongIn(ms,c.dataset.gsong,!!c.dataset.done,g.date);renderGroup();return}
+  const d=e.target.closest("[data-gdel]");if(d)arm(d,"×",()=>{deleteSongIn(ms,d.dataset.gdel,!!d.dataset.done);renderGroup()},"Wissen?")});
+function gFlash(){const b=$("gSave");b.textContent="Opgeslagen";b.classList.add("done");setTimeout(()=>{b.classList.remove("done");if(groupOpen)b.textContent=saveLabel()},1600)}
+function openGroup(key,date,yr){if(yr&&yr!==viewYear){const m=withYear(yr,()=>groupMembers(key))[0];if(!m)return;selectedId=m.id;viewYear=selYear=yr;lessonDate=dateOnSelect(m)}const ms=groupMembers(key);if(!ms.length)return;dashOpen=false;groupOpen={key,date:date||defaultDate(ms[0])};closeLessons();closeSlot();renderAll();window.scrollTo(0,0)}
+/* Left/right in the group screen: skip lessons where nobody in the group has class (valt weg or everyone absent) */
+function stepGroup(dir){const g=groupOpen;if(!g)return;const ms=groupMembers(g.key),L=groupDates(ms).filter(x=>!ms.every(m=>lessonOff(m,x))),n=dir>0?L.find(d=>d>g.date):[...L].reverse().find(d=>d<g.date);if(n){g.date=n;renderGroup()}}
+function closeGroup(){groupOpen=null;renderAll()}
+$("gStrip").addEventListener("click",e=>{const c=e.target.closest("[data-gdate]");if(c&&groupOpen){groupOpen.date=c.dataset.gdate;renderGroup()}});
+$("gText").addEventListener("input",e=>{const d=curGDraft();if(!d)return;d.shared=e.target.value;growG();$("gDirty").hidden=!gDirty(d)});
+$("gRows").addEventListener("input",e=>{const i=e.target.closest("[data-gpers]"),d=curGDraft();if(!i||!d)return;d.personal[i.dataset.gpers]=i.value;$("gDirty").hidden=!gDirty(d)});
+$("gRows").addEventListener("click",e=>{const g=groupOpen;if(!g)return;
+  const a=e.target.closest("[data-gabs]");if(a){a.blur();const m=students.get(a.dataset.gabs);if(m)setOff(m,g.date,a.getAttribute("aria-pressed")==="true"?"":"absent","");return}
+  const o=e.target.closest("[data-gopen]");if(o){const id=o.dataset.gopen,date=g.date;groupOpen=null;if(id===selectedId)renderAll();else select(id);setLessonDate(date)}});
+$("gClose").addEventListener("click",closeGroup);
+$("groupBtn").addEventListener("click",()=>{const s=current();if(s)openGroup(slotKey(s),lessonDate)});
+$("gSave").addEventListener("click",()=>{const g=groupOpen;if(!g)return;const ms=groupMembers(g.key),date=g.date,k=g.key+"#"+date,d=gdrafts.get(k);if(!d)return;
+  const shared=d.shared.trim(),picked=PILLARS.map(([p])=>p).filter(p=>d.pillars.has(p)),fut=isFuture(date);
+  if(!gDirty(d)){gdrafts.delete(k);renderAll();gFlash();return}
+  ms.forEach(m=>{if(lessonOff(m,date))return;
+    const pers=fut?"":(d.personal[m.id]||"").trim(),n=setText(m,date,[shared,pers].filter(Boolean).join("\n"),picked);
+    if(n){if(fut)delete n.gshared;else n.gshared=shared}
+    persist(m.id);
+    if(!fut){const dr=drafts.get(m.id);if(dr&&dr.date===date)drafts.delete(m.id);stash.delete(m.id+"|"+date)}});
+  gdrafts.delete(k);renderAll();gFlash()});
+/* Lessons turn finished while the app is open */
+let overKey="";
+function refreshFinished(){if(drag||sdrag||!dashReady||(dashOpen&&isTyping(document.activeElement)))return;
+  const t=today(),key=t+"|"+[...students.values()].filter(s=>{const x=lessonTime(s,t);return x&&nowMins()>=mins(x.to)}).length;
+  if(key===overKey)return;overKey=key;
+  renderSidebar();if(dashOpen)renderDash();else if(groupOpen)renderGroup();else{const s=current();if(s)renderStrip(s)}}
+setInterval(refreshFinished,15000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshFinished()});
+viewYear=selYear=schoolYear(today());
+/* Firebase. This config only says which project to talk to; the sign-in and the security rules decide who may read what. */
+const FIREBASE_CONFIG={apiKey:"AIzaSyDC3czu12l-nQ_ZiqasPHGraPOwqvDVsKE",authDomain:"lesweb-7d12f.firebaseapp.com",projectId:"lesweb-7d12f",storageBucket:"lesweb-7d12f.firebasestorage.app",messagingSenderId:"1010762707679",appId:"1:1010762707679:web:8da317115639417c526f6a"};
+let auth=null,db=null;
+function loginMsg(t){const m=$("loginErr");m.textContent=t||"";m.hidden=!t}
+function showLogin(){$("login").hidden=false;$("loginWait").hidden=true;$("loginForm").hidden=false}
+function start(user){
+  uid=user.uid;$("logoutBtn").title="Ingelogd als "+user.email;
+  document.body.classList.remove("signed-out");$("login").hidden=true;
+  metaRef=db.doc("data/users/"+uid+"/app");col=metaRef.collection("students");
+  /* The first answer can come from this device's cache and be old, and editing that would overwrite newer data.
+     So wait for the server, and only fall back to a filled cache when it stays away. */
+  let gotS=false,gotM=false,lastS=null,lastM=null,metaSig="",allowCache=!navigator.onLine;
+  const usableS=snap=>!snap.metadata.fromCache||(allowCache&&snap.docs.length>0);
+  const usableM=doc=>!doc.metadata.fromCache||(allowCache&&(doc.exists||!!(lastS&&lastS.docs.length)));
+  const ready=()=>{if(mode==="loading"&&gotS&&gotM){mode="cloud";dashReady=true;ensureSelection();renderAll()}};
+  const takeMeta=doc=>{const d=doc.exists?doc.data():null,sig=JSON.stringify(d);if(gotM&&sig===metaSig)return;gotM=true;metaSig=sig;
+    if(!metaWriting&&!metaFailed){folders=normFolders(d&&d.folders);lastBackup=Number(d&&d.lastBackup)||0}
+    if(mode==="cloud"){renderSidebar();if(dashOpen)renderDash()}else ready()};
+  const takeStudents=snap=>{gotS=true;
+    const next=new Map(),keep=id=>writing[id]||failed.has(id);
+    snap.docs.forEach(d=>{if(keep(d.id)){if(students.has(d.id))next.set(d.id,students.get(d.id))}else next.set(d.id,normalize(d.id,d.data()))});
+    students.forEach((s,id)=>{if(!next.has(id)&&keep(id))next.set(id,s)});
+    students=next;
+    if(!gotM&&lastM&&usableM(lastM))takeMeta(lastM);
+    if(mode==="cloud"){ensureSelection();renderSidebar();renderStudent()}else ready()};
+  const lost=e=>{console.error(e);statusErr=e&&e.code==="permission-denied"?"Geen toegang tot je gegevens. Controleer de regels in Firebase.":"De verbinding met de database is weggevallen. Herlaad de pagina om opnieuw te verbinden.";if(mode==="cloud")saveLocal();setStatus()};
+  metaRef.onSnapshot({includeMetadataChanges:true},doc=>{lastM=doc;if(gotM||usableM(doc))takeMeta(doc)},lost);
+  col.onSnapshot({includeMetadataChanges:true},snap=>{lastS=snap;fromCache=snap.metadata.fromCache;
+    if(gotS?snap.docChanges().length:usableS(snap))takeStudents(snap);setStatus()},lost);
+  setTimeout(()=>{allowCache=true;if(!gotS&&lastS&&usableS(lastS))takeStudents(lastS);if(!gotM&&lastM&&usableM(lastM))takeMeta(lastM);setStatus()},6000);
+  setStatus();
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!auth)return;loginMsg("");const b=$("loginGo");b.disabled=true;
+  try{await auth.signInWithEmailAndPassword($("loginEmail").value.trim(),$("loginPass").value);$("loginPass").value=""}
+  catch(err){const c=err&&err.code;loginMsg(c==="auth/network-request-failed"?"Geen verbinding. Controleer je internet.":c==="auth/too-many-requests"?"Te veel pogingen. Wacht even en probeer opnieuw.":["auth/invalid-credential","auth/invalid-login-credentials","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(c)?"E-mail of wachtwoord klopt niet.":"Inloggen lukte niet ("+(c||"onbekende fout")+").")}
+  b.disabled=false});
+/* Signing out reloads the page, so nothing of one account stays in memory for the next */
+$("logoutBtn").addEventListener("click",e=>{const btn=e.currentTarget,go=()=>auth.signOut();
+  if(unsavedWork())arm(btn,"Uitloggen",go,"Niet alles is opgeslagen. Tik nog eens om toch uit te loggen");else go()});
+window.addEventListener("online",setStatus);
+window.addEventListener("offline",setStatus);
+function init(){
+  renderAll();
+  if(!window.firebase||!firebase.auth||!firebase.firestore){showLogin();$("loginGo").disabled=true;loginMsg("Geen verbinding. Controleer je internet en herlaad de pagina.");return}
+  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+  db.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn(e));
+  auth.onAuthStateChanged(u=>{
+    if(uid&&(!u||u.uid!==uid)){location.reload();return}
+    if(!u){showLogin();return}
+    if(!uid)start(u)});
+}
+init();
+</script>
+</body>
+</html>
