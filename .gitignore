@@ -1,0 +1,4 @@
+# Backups the app saves hold real student data: never commit them
+lesweb-backup-*.json
+
+node_modules/
