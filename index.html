@@ -36,7 +36,7 @@ html,body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.app{--side-col:clamp(220px,var(--side-w,clamp(270px,25vw,360px)),50vw);position:relative;display:grid;grid-template-columns:var(--side-col) minmax(0,1fr);min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .side{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pill{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--ink);color:var(--surface);padding:8px 14px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer}
@@ -67,6 +67,12 @@ button,input,textarea,select{font:inherit;color:inherit}
 .sname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stime{flex:none;font-size:13px;font-weight:400;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .stu:hover{background:var(--line-soft)}
+/* In a narrow sidebar the lesson time goes under the name, so the name keeps its room */
+.side{container-type:inline-size}
+@container (max-width: 340px){
+  .stu{flex-wrap:wrap;row-gap:0;padding-top:6px;padding-bottom:6px}
+  .stu .stime{flex-basis:100%;font-size:12px;line-height:1.35}
+}
 .stu[aria-current="true"]{background:var(--brass-soft);color:var(--brass-ink);font-weight:600}
 .stu.grp{position:relative}
 .stu.grp::before{content:"";position:absolute;left:3px;width:2px;top:0;bottom:-2px;border-radius:2px;background:var(--line)}
@@ -105,6 +111,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chev{display:inline-grid;place-items:center;width:14px;transition:transform .15s}
 .fhead[aria-expanded="false"] .chev{transform:rotate(-90deg)}
 .count{margin-left:auto;font-weight:400;font-size:13px}
+.fname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fhead .chev,.fhead .count{flex:none}
 .todo-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;font-weight:600;cursor:pointer;text-align:left}
 .tcount{margin-left:auto;min-width:24px;text-align:center;font-size:13px;border-radius:999px;padding:1px 8px;background:var(--brass-soft);color:var(--brass-ink)}
 .tcount:empty{display:none}
@@ -196,10 +204,18 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;border:1px solid var(--l
 .clock-stop{margin-top:20px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:14px 30px;min-height:56px;font-size:18px;font-weight:600;cursor:pointer}
 .clock-stop[data-armed]{border-color:var(--danger);color:var(--danger)}
 .side{padding-bottom:96px}
-@media (max-width: 700px){main{padding-bottom:100px}.side{padding-bottom:16px}}
+@media (max-width: 700px){main{padding-bottom:100px}.side{padding-bottom:16px}main .dash{min-height:calc(100dvh - 110px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
 .app.side-off{grid-template-columns:minmax(0,1fr)}
 .app.side-off .side{display:none}
 .app.side-off main{padding-bottom:110px}
+/* Drag the sidebar's edge to make it wider or narrower; double-click puts it back */
+.side-resize{position:absolute;top:0;bottom:0;left:calc(var(--side-col) - 5px);width:10px;z-index:5;cursor:col-resize;touch-action:none}
+.side-resize::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent;transition:background .15s}
+.side-resize:hover::after,.side-resize:focus-visible::after,body.resizing .side-resize::after{background:var(--brass)}
+.side-resize:focus-visible{outline:none}
+body.resizing{cursor:col-resize;-webkit-user-select:none;user-select:none}
+.app.side-off .side-resize{display:none}
+@media (max-width: 700px){.side-resize{display:none}}
 .sidetoggle{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
 .body-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px 28px;align-items:start}
 .webcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
@@ -219,8 +235,21 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;border:1px solid var(--l
 .compose-foot #cancelLesson,.compose-foot #dirty{margin-left:auto}
 .compose-foot #dirty:not([hidden])~#cancelLesson,.compose-foot #dirty:not([hidden])~.save,.compose-foot #cancelLesson:not([hidden])~.save{margin-left:0}
 .compose{container-type:inline-size}
-#noteText{min-height:0;resize:none;overflow:hidden;flex:1 1 auto}
 .note-wrap{position:relative;display:flex;flex:1 1 auto;min-height:0}
+/* Text fields with bold, italic and underline */
+.rich{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.rich:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.rich-bar{display:flex;gap:2px;padding:4px;border-bottom:1px solid var(--line-soft)}
+.rich-bar button{width:40px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--ink-soft);font-size:17px;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer}
+.rich-bar button:hover{background:var(--line-soft);color:var(--ink)}
+.rich-bar button[aria-pressed="true"]{background:var(--brass-soft);color:var(--brass-ink)}
+.rich-bar button:disabled{cursor:not-allowed;background:transparent;color:var(--ink-soft)}
+.rich-bar .fb{font-weight:700}
+.rich-bar .fi{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.rich-bar .fu{text-decoration:underline;text-underline-offset:3px}
+.rich-ed{position:relative;flex:1 1 auto;min-height:96px;padding:10px 12px;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.rich-ed:focus-visible{outline:none}
+.rich-ed.is-empty::before{content:attr(data-placeholder);position:absolute;left:12px;right:12px;top:10px;color:var(--ink-soft);pointer-events:none}
 
 
 
@@ -267,6 +296,12 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;border:1px solid var(--l
 .barrow .namebox{flex:0 1 auto;min-width:0;margin-right:auto}
 .namerow .name{width:auto;max-width:100%;text-align:left;font-size:24px}
 .barrow .when-slot{flex:none;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:44px;font-size:15px}
+/* Narrow screens: the name gets the first line, the lesson buttons go underneath */
+@container (max-width: 600px){
+  #lessonbar .barrow{flex-wrap:wrap;row-gap:8px}
+  #lessonbar .namebox{flex:1 1 calc(100% - 54px)}
+  #gview .name{white-space:normal}
+}
 .barrow .dayoff-btn{flex:none}
 .strip-row{display:flex;align-items:center;gap:8px;min-width:0}
 .strip{position:relative;flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:2px;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -300,7 +335,11 @@ input[type=number]{background:var(--surface);border:1px solid var(--line);border
 .dash-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:13px;color:var(--ink-soft);margin-top:auto;padding-top:8px}
 .dash-foot .link{min-height:36px;padding:4px 8px;font-size:13px}
 .dash-foot .restore-confirm,.dash-foot .err-msg{flex-basis:100%}
-.dash-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:72px 16px 48px;color:var(--ink-soft)}
+.dash-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:32px 16px;color:var(--ink-soft)}
+/* Nothing open: the message sits in the middle of the page, not of the card column */
+.dash.is-empty{max-width:none}
+.dash.is-empty .dash-cards{flex:1 1 auto;align-content:center}
+.wrap:has(>.dash.is-empty:not([hidden])){max-width:none}
 .dash-empty svg{width:56px;height:56px;color:var(--brass)}
 .dash-empty-t{margin:4px 0 0;font-size:22px;font-weight:700;color:var(--ink)}
 .dash-empty-s{margin:0}
@@ -309,7 +348,6 @@ input[type=number]{background:var(--surface);border:1px solid var(--line);border
 .ghead[aria-current="true"]{background:var(--brass-soft);color:var(--brass-ink)}
 .gmembers{font-size:14px;color:var(--ink-soft);margin:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcompose{max-width:900px}
-#gText{min-height:96px;resize:none;overflow:hidden}
 .grows{display:grid;gap:6px}
 .grow{display:grid;grid-template-columns:minmax(110px,180px) auto minmax(0,1fr);align-items:center;gap:8px;min-height:44px}
 .grow .gname{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);text-align:left;padding:6px 0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -327,13 +365,17 @@ button.subhead{min-height:36px;border-radius:8px;cursor:pointer}
 button.subhead:hover{background:var(--line-soft);color:var(--ink)}
 button.subhead[aria-expanded="false"] .chev{transform:rotate(-90deg)}
 .stu.stopped .sname{color:var(--ink-soft)}
-.foldset{align-self:flex-start;font-size:13px;min-height:36px;padding:4px 12px}
+.fedit{flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ink-soft);cursor:pointer}
+.fedit:hover{background:var(--line-soft);color:var(--ink)}
+.fedit svg{width:15px;height:15px}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;cursor:pointer}
 .chk input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--ink)}
 #folderHint{margin:0}
 .fhrow{display:flex;align-items:center;gap:4px}
 .fhrow .fhead{flex:1;min-width:0}
-.fyear{flex:none;width:auto;min-height:34px;padding:2px 8px;font-size:13px;font-weight:600;border-radius:999px}
+.fyear{flex:none;width:76px;min-height:34px;padding:2px 8px;font-size:13px;font-weight:600;border-radius:999px}
+/* Doorlopend folders have no school year: an empty slot as wide as the year picker keeps their count and pencil in line */
+.fyear-gap{flex:none;width:76px}
 .slotnote{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;font-size:14px;color:var(--ink-soft)}
 .slotnote .link{min-height:36px;padding:4px 8px;font-size:14px}
 .fm-card{width:min(520px,100%)}
@@ -343,6 +385,7 @@ button.subhead[aria-expanded="false"] .chev{transform:rotate(-90deg)}
 .fm-sec+.fm-sec{border-top:1px solid var(--line);padding-top:14px}
 .fm-sec h3{margin:0;font-size:17px;font-weight:600}
 .fm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width: 420px){.fm-fields{grid-template-columns:minmax(0,1fr)}}
 .fm-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fm-spacer{flex:1}
 #folderDelete[data-armed]{color:var(--danger)}
@@ -350,7 +393,10 @@ button.subhead[aria-expanded="false"] .chev{transform:rotate(-90deg)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
 body.signed-out .app,body.signed-out .rec{display:none!important}
-.login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px}
+.login-brand{display:flex;align-items:center;gap:12px;font-size:32px;font-weight:700;letter-spacing:-.01em;line-height:1}
+.login-brand svg{flex:none}
+#loginWait{margin:0}
 .login-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(360px,100%);display:grid;gap:14px}
 .login-card h1{margin:0;font-size:20px;font-weight:700}
 .login-card label{display:grid;gap:4px;font-size:14px;color:var(--ink-soft)}
@@ -362,9 +408,10 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
 </head>
 <body class="signed-out">
 <div class="login" id="login">
+  <div class="login-brand"><svg width="44" height="44" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,3.05 23.46,10.65 19.47,22.95 6.53,22.95 2.54,10.65" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><polygon points="13,8.55 18.23,12.35 16.23,18.5 9.77,18.5 7.77,12.35" fill="var(--brass)"/></svg><span>Lesweb</span></div>
   <p id="loginWait">Verbinden…</p>
   <form class="login-card" id="loginForm" hidden>
-    <h1>Lesweb</h1>
+    <h1>Login</h1>
     <label>E-mail<input type="email" id="loginEmail" autocomplete="username" required></label>
     <label>Wachtwoord<input type="password" id="loginPass" autocomplete="current-password" required></label>
     <button class="btn" type="submit" id="loginGo">Inloggen</button>
@@ -391,7 +438,7 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
     <nav class="stu-list" id="stuList" aria-label="Leerlingen"></nav>
     <div class="side-foot">
       <div class="side-actions">
-        <button class="link" id="addToggle" type="button" aria-expanded="false" aria-controls="addForm" title="Leerling toevoegen. In een schooljaarmap komt de leerling in het schooljaar dat die map toont. In een doorlopende map is er geen schooljaar: de reeks start wanneer je een lesmoment instelt."><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 5v4M11 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Nieuwe leerling</button>
+        <button class="link" id="addToggle" type="button" aria-expanded="false" aria-controls="addForm" title="Leerling toevoegen. In een schooljaarmap komt de leerling in het schooljaar dat die map toont. In een doorlopende map en zonder map is er geen schooljaar: de reeks start wanneer je een lesmoment instelt."><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 5v4M11 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Nieuwe leerling</button>
         <button class="link" id="newFolderBtn" type="button" aria-haspopup="dialog" title="Map maken: per schooljaar (eigen leerlingen en ritme per jaar) of doorlopend (geen schooljaar)."><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v4M6 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Nieuwe map</button>
         
         <button class="link" id="stopStu" type="button" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> <span>Leerling stoppen</span></button>
@@ -401,6 +448,7 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
       <div class="status" id="status" role="status">Verbinden…</div>
     </div>
   </aside>
+  <div class="side-resize" id="sideResize" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="side" aria-label="Breedte van de zijbalk" aria-valuemin="220" aria-valuemax="600" title="Sleep om de zijbalk breder of smaller te maken. Dubbelklik zet hem terug."></div>
   <main id="keyHome" tabindex="-1">
     <div class="wrap">
       <p class="empty" id="empty">Je leerlingen worden geladen…</p>
@@ -431,7 +479,10 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
         <div class="body-grid">
         <div class="compose gcompose">
           <p class="plan-hint" id="gHint"></p>
-          <textarea id="gText" rows="3" aria-label="Gedeelde notitie"></textarea>
+          <div class="rich">
+            <div class="rich-bar" role="toolbar" aria-label="Opmaak"><button type="button" tabindex="-1" data-cmd="bold" aria-pressed="false" aria-label="Vet" title="Vet (⌘B)"><span class="fb">B</span></button><button type="button" tabindex="-1" data-cmd="italic" aria-pressed="false" aria-label="Cursief" title="Cursief (⌘I)"><span class="fi">I</span></button><button type="button" tabindex="-1" data-cmd="underline" aria-pressed="false" aria-label="Onderstreept" title="Onderstreept (⌘U)"><span class="fu">U</span></button></div>
+            <div class="rich-ed" id="gText" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Gedeelde notitie"></div>
+          </div>
           
           <div class="grows" id="gRows"></div>
           <div class="compose-foot"><span class="dirty" id="gDirty" hidden>Niet opgeslagen</span><button class="btn save" id="gSave" type="button">Les opslaan</button></div>
@@ -472,7 +523,7 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
           <label id="rhDateWrap">Laatste les<input type="date" id="rhDate"></label>
           
           </div>
-          <div class="slotnote" id="slotNote" hidden><span id="slotNoteText"></span><button class="link" type="button" id="slotNoteReset" hidden>Mapritme gebruiken</button><button class="link" type="button" id="slotNoteGo">Map instellen</button></div>
+          <div class="slotnote" id="slotNote" hidden><span id="slotNoteText"></span><button class="link" type="button" id="slotNoteOwn">Eigen ritme</button><button class="link" type="button" id="slotNoteReset" hidden>Mapritme gebruiken</button><button class="link" type="button" id="slotNoteGo">Map instellen</button></div>
           <div class="panel-actions"><button class="link" type="button" id="slotClear">Wissen</button><button class="btn" type="button" id="slotSave">Bewaren</button></div>
           <p class="err-msg" id="slotErr" hidden style="flex-basis:100%"></p>
         </div>
@@ -485,7 +536,10 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
           <div class="compose">
             
             <p class="plan-hint" id="planHint" hidden></p>
-            <div class="note-wrap"><textarea id="noteText" rows="3" placeholder="Waaraan gewerkt, wat viel op, wat is de volgende stap?" aria-label="Lesnotitie"></textarea></div>
+            <div class="note-wrap rich">
+              <div class="rich-bar" role="toolbar" aria-label="Opmaak"><button type="button" tabindex="-1" data-cmd="bold" aria-pressed="false" aria-label="Vet" title="Vet (⌘B)"><span class="fb">B</span></button><button type="button" tabindex="-1" data-cmd="italic" aria-pressed="false" aria-label="Cursief" title="Cursief (⌘I)"><span class="fi">I</span></button><button type="button" tabindex="-1" data-cmd="underline" aria-pressed="false" aria-label="Onderstreept" title="Onderstreept (⌘U)"><span class="fu">U</span></button></div>
+              <div class="rich-ed" id="noteText" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Lesnotitie" data-placeholder="Waaraan gewerkt, wat viel op, wat is de volgende stap?"></div>
+            </div>
             
             
             
@@ -527,6 +581,7 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
       <dt><kbd>T</kbd></dt><dd>To-do toevoegen</dd>
       
       <dt><kbd>⌘</kbd> <kbd>Enter</kbd></dt><dd>Les opslaan, ook tijdens het typen</dd>
+      <dt><kbd>⌘</kbd> <kbd>B</kbd> <kbd>I</kbd> <kbd>U</kbd></dt><dd>Vet, cursief, onderstreept</dd>
       <dt><kbd>Esc</kbd></dt><dd>Uit het tekstveld, of venster sluiten</dd>
       
       <dt><kbd>O</kbd></dt><dd>Overzicht</dd>
@@ -589,6 +644,29 @@ function parseIso(iso){const p=String(iso||"").split("-").map(Number);return p.l
 function fmtDate(iso){const d=parseIso(iso);return d?d.toLocaleDateString("nl-BE",{day:"numeric",month:"short",year:"numeric"}):(iso||"")}
 function fmtShort(iso){const d=parseIso(iso);if(!d)return iso||"";const o={day:"numeric",month:"short"};if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";return d.toLocaleDateString("nl-BE",o)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/* A lesson text is plain text in which only <b>, <i> and <u> mean formatting; everything else shows as typed.
+   Line breaks stay \n and always fall outside the tags, so trimming and joining texts work as before. */
+function richHtml(t){return esc(t).replace(/&lt;(\/?)([biu])&gt;/g,"<$1$2>").replace(/\n/g,"<br>")}
+function plainText(t){return String(t).replace(/<\/?[biu]>/g,"")}
+const RICH_BLOCK=/^(DIV|P|LI|UL|OL|H[1-6]|BLOCKQUOTE|PRE)$/;
+/* Reads the field back into that text. The look of each piece of text decides, whatever tags the browser used for it. */
+function richRead(root){let out="",open=[],start=true;
+  const want=st=>{let k=0;while(k<open.length&&st[open[k]])k++;while(open.length>k)out+="</"+open.pop()+">";
+    ["b","i","u"].forEach(t=>{if(st[t]&&!open.includes(t)){out+="<"+t+">";open.push(t)}})};
+  const nl=()=>{want({});out+="\n";start=true};
+  const look=el=>{const c=getComputedStyle(el);let u=false;for(let x=el;x;x=x===root?null:x.parentElement)if(getComputedStyle(x).textDecorationLine.includes("underline")){u=true;break}
+    return{b:(parseInt(c.fontWeight,10)||400)>=600,i:c.fontStyle!=="normal",u}};
+  const walk=n=>{for(let c=n.firstChild;c;c=c.nextSibling){
+    if(c.nodeType===3)c.data.replace(/\u00a0/g," ").replace(/[\u200b\ufeff]/g,"").split("\n").forEach((p,i)=>{if(i)nl();if(p){want(look(c.parentElement));out+=p;start=false}});
+    else if(c.nodeType===1){if(c.tagName==="BR"){nl();continue}const blk=RICH_BLOCK.test(c.tagName);if(blk&&!start)nl();walk(c);if(blk&&!start)nl()}}};
+  walk(root);want({});return out}
+function richEmpty(ed){ed.classList.toggle("is-empty",!ed.textContent&&ed.querySelectorAll("br").length<2)}
+function richSet(ed,t){ed.innerHTML=richHtml(t);richEmpty(ed)}
+function richLock(ed,off){ed.contentEditable=off?"false":"true";ed.setAttribute("aria-disabled",String(!!off));ed.closest(".rich").querySelectorAll(".rich-bar button").forEach(b=>b.disabled=!!off)}
+function richFocusEnd(ed){if(!ed.isContentEditable)return;ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
+/* The B, I and U buttons light up for the text at the cursor */
+function richSync(){const sel=getSelection(),n=sel&&sel.rangeCount?sel.anchorNode:null,el=n&&(n.nodeType===1?n:n.parentElement),ed=el&&el.closest(".rich-ed");
+  document.querySelectorAll(".rich-bar [data-cmd]").forEach(b=>{let on=false;if(ed&&ed.isContentEditable&&b.closest(".rich")===ed.closest(".rich"))try{on=document.queryCommandState(b.dataset.cmd)}catch(_){}b.setAttribute("aria-pressed",String(on))})}
 function byName(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:"base",numeric:true})}
 function pillarsFor(){return PILLARS}
 function emptyScores(){const o={};ALL_KEYS.forEach(k=>o[k]=0);return o}
@@ -721,21 +799,21 @@ function lastHeld(s){const L=lessonList(s,viewYear);for(let i=L.length-1;i>=0;i-
 function stuTime(s){if(isOpen(s)&&(s.stopped||rhythmOf(s,viewYear).freq==="loose")){const l=lastHeld(s);return l?`<span class="stime">laatst ${esc(fmtShort(l))}</span>`:""}
   return rhythmOf(s,viewYear).freq==="loose"?`<span class="stime">los</span>`:s.slot?`<span class="stime">${esc(slotText(s.slot))}</span>`:""}
 /* A Doorlopend folder: one list, with students who stopped in a collapsed Gestopt list */
-function openFolderHtml(f,items){const act=items.filter(s=>!s.stopped),stop=items.filter(s=>s.stopped);
-  
+function openFolderHtml(f,items){const act=items.filter(s=>!s.stopped),stop=items.filter(s=>s.stopped),fk=f?f.id:"";
+
   let h=rowsHtml(act);
-  if(stop.length){const o=stoppedOpen.has(f.id);h+=`<button class="subhead" type="button" data-stopped="${esc(f.id)}" aria-expanded="${o}"><span class="chev">${CHEV}</span>Gestopt<span class="count">${stop.length}</span></button>`+(o?rowsHtml(stop):"")}
+  if(stop.length){const o=stoppedOpen.has(fk);h+=`<button class="subhead" type="button" data-stopped="${esc(fk)}" aria-expanded="${o}"><span class="chev">${CHEV}</span>Gestopt<span class="count">${stop.length}</span></button>`+(o?rowsHtml(stop):"")}
   return h}
 /* One box per folder, plus one for students without a folder. Schooljaar boxes have their own school year. */
-function emptyHtml(f,Y){if(mode==="loading")return"";const cid=f?f.id:"",pv=yearShift(Y,-1),isO=!!f&&f.kind==="open",
+function emptyHtml(f,Y){if(mode==="loading")return"";const cid=f?f.id:"",pv=yearShift(Y,-1),isO=!f||f.kind==="open",
   has=!isO&&[...students.values()].some(s=>!isOpen(s)&&s.years[pv]&&(s.years[pv].folder||"")===cid);
   return`<div class="empty-folder">Nog leeg${has?` <button class="link" type="button" data-copy-year="${pv}" data-copy-folder="${esc(cid)}">Overnemen uit ${yearShort(pv)}</button>`:""}</div>`}
 function boxHtml(f,nf){const cid=f?f.id:"",isO=!!f&&f.kind==="open",Y=ctxYear(cid),fIds=new Set(folders.map(x=>x.id));
   return withYear(Y,()=>{const items=sorted().filter(s=>f?s.folder===f.id:(!s.folder||!fIds.has(s.folder))),
-    sel=isO?"":`<select class="fyear" data-fyear="${esc(cid)}" aria-label="Schooljaar${f?" van "+esc(f.name):""}">${yearChoices(Y).map(y=>`<option value="${y}"${y===Y?" selected":""}>${yearShort(y)}</option>`).join("")}</select>`;
-    if(!f)return`<div class="folder${items.length||!nf?"":" loose-empty"}" data-drop=""><div class="fhrow"><div class="fhead static">${nf?"Zonder map":"Leerlingen"}</div>${sel}</div><div class="fbody">${items.length?rowsHtml(items):emptyHtml(null,Y)}</div></div>`;
+    sel=!f?"":isO?`<span class="fyear-gap" aria-hidden="true"></span>`:`<select class="fyear" data-fyear="${esc(cid)}" aria-label="Schooljaar${f?" van "+esc(f.name):""}">${yearChoices(Y).map(y=>`<option value="${y}"${y===Y?" selected":""}>${yearShort(y)}</option>`).join("")}</select>`;
+    if(!f)return`<div class="folder${items.length||!nf?"":" loose-empty"}" data-drop=""><div class="fhrow"><div class="fhead static">${nf?"Zonder map":"Leerlingen"}</div>${sel}</div><div class="fbody">${items.length?openFolderHtml(null,items):emptyHtml(null,Y)}</div></div>`;
     const open=openF.has(cid);
-    return`<div class="folder" data-drop="${esc(cid)}"><div class="fhrow"><button class="fhead" type="button" data-folder="${esc(cid)}" aria-expanded="${open}"><span class="chev">${CHEV}</span>${esc(f.name)}<span class="count">${items.length}</span></button>${sel}</div>${open?`<div class="fbody">${items.length?(isO?openFolderHtml(f,items):rowsHtml(items)):emptyHtml(f,Y)}<button class="link foldset" type="button" data-edit-folder="${esc(cid)}">Map instellen</button></div>`:""}</div>`})}
+    return`<div class="folder" data-drop="${esc(cid)}"><div class="fhrow"><button class="fhead" type="button" data-folder="${esc(cid)}" aria-expanded="${open}"><span class="chev">${CHEV}</span><span class="fname" title="${esc(f.name)}">${esc(f.name)}</span><span class="count">${items.length}</span></button><button class="fedit" type="button" data-edit-folder="${esc(cid)}" aria-label="${esc(f.name)} instellen" title="${esc(f.name)} instellen">${IC.pen}</button>${sel}</div>${open?`<div class="fbody">${items.length?(isO?openFolderHtml(f,items):rowsHtml(items)):emptyHtml(f,Y)}</div>`:""}</div>`})}
 function folderOptions(sel){return`<option value="">Zonder map</option>`+sortedFolders().map(f=>`<option value="${esc(f.id)}"${f.id===sel?" selected":""}>${esc(f.name)}</option>`).join("")}
 function renderSidebar(){
   const fs=sortedFolders(),fIds=new Set(fs.map(f=>f.id));
@@ -798,16 +876,16 @@ function renderStudent(){
   const d=draftFor(s);
   $("studentName").textContent=s.name;$("studentName").title=s.name;$("groupBtn").hidden=!isGroupStudent(s);
   const sb=$("slotBtn"),rr=rhythmOf(s,viewYear);const lbl=rr.freq==="loose"?"Losse lessen":s.slot?slotText(s.slot)+" · "+rhythmShort(rr):"Lesmoment instellen";sb.textContent=lbl;sb.classList.toggle("unset",rr.freq!=="loose"&&!s.slot);sb.setAttribute("aria-label",lbl+(rr.freq==="loose"||s.slot?", wijzigen":""));
-  if(document.activeElement!==$("noteText"))$("noteText").value=d.text;growNote();
+  if(document.activeElement!==$("noteText"))richSet($("noteText"),d.text);
   if(document.activeElement!==$("lessonDate"))$("lessonDate").value=lessonDate;{const[ya,yb]=boundsOf(s,viewYear);$("lessonDate").min=ya;$("lessonDate").max=yb}
   const fut=isFuture(lessonDate),ph=$("planHint");
   const grp=lessonGroup(s),gl=grp.length>1?" · "+grp.map(x=>x.name).join(", "):"";
   ph.hidden=!fut;ph.textContent=fut?(lessonDate===nextLessonDate(s)?"volgende les":dayLabel(lessonDate))+gl:"";
-  $("noteText").placeholder=fut?"Wat wil je deze les doen?":"Waaraan gewerkt, wat viel op, wat is de volgende stap?";
+  $("noteText").dataset.placeholder=fut?"Wat wil je deze les doen?":"Waaraan gewerkt, wat viel op, wat is de volgende stap?";
   const off=lessonOff(s,lessonDate),cmp=document.querySelector(".compose");cmp.classList.toggle("blocked",!!off);
   if(off){ph.hidden=false;ph.textContent=(off.status==="cancelled"?(fut?"Gaat niet door":"Ging niet door"):(fut?s.name+" is afwezig":s.name+" was afwezig"))+(off.reason?": "+off.reason:"");
-    $("noteText").placeholder="Deze les gaat niet door."}
-  ph.classList.toggle("off",!!off);$("noteText").disabled=!!off;$("saveLesson").disabled=!!off;
+    $("noteText").dataset.placeholder="Deze les gaat niet door."}
+  ph.classList.toggle("off",!!off);richLock($("noteText"),!!off);$("saveLesson").disabled=!!off;
   const uo=$("undoOff");uo.hidden=!off;if(off)uo.textContent=off.status==="absent"?"Toch aanwezig":(fut?"Gaat toch door":"Ging toch door");
   const sv=$("saveLesson");if(!sv.classList.contains("done"))sv.textContent=saveLabel();
   renderStrip(s);renderDayOff();renderTodos(s);renderSongs(s);
@@ -943,7 +1021,7 @@ function makeOpen(s,fid){if(isOpen(s)){s.years.open.folder=fid;return}
   ys.forEach(y=>{const e=s.years[y];if(e.slot)o.slot={...e.slot};
     ["extra","keep"].forEach(k=>{if(e[k])o[k]=[...new Set([...(o[k]||[]),...e[k]])].sort()});
     ["moves","times"].forEach(k=>{if(e[k])o[k]={...(o[k]||{}),...e[k]}})});
-  if(last){const r=rhythmOf(s,last);if(r.freq==="loose"||o.slot)o.rhythm=normRhythm({freq:r.freq,start:r.freq==="loose"?"":(r.start||firstNote(s,last)||today()),endType:r.endType,count:r.count,end:r.end})}
+  if(last){const r=rhythmOf(s,last),ya=yearBounds(last)[0],t=today();if(r.freq==="loose"||o.slot)o.rhythm=normRhythm({freq:r.freq,start:r.freq==="loose"?"":(r.start||firstNote(s,last)||(ya>t?ya:t)),endType:r.endType,count:r.count,end:r.end})}
   s.years={open:o}}
 /* Out of a Doorlopend folder, back into the school year you are viewing */
 function makeYear(s,fid,yr){const o=s.years.open;if(!o)return;const[a,b]=yearBounds(yr),e={folder:fid||null,slot:o.slot||null},
@@ -952,7 +1030,11 @@ function makeYear(s,fid,yr){const o=s.years.open;if(!o)return;const[a,b]=yearBou
   ["extra","keep"].forEach(k=>{const x=(o[k]||[]).filter(d=>d>=a&&d<=b);if(x.length)e[k]=x});
   ["moves","times"].forEach(k=>{const x=inb(o[k]);if(x)e[k]=x});
   delete s.years.open;delete s.stopped;s.years[yr]=e}
-function assignFolder(s,fid,yr){const f=fid&&folders.find(x=>x.id===fid);if(f&&f.kind==="open")makeOpen(s,fid);else if(isOpen(s))makeYear(s,fid,yr);else if(s.years[yr])s.years[yr].folder=fid||null}
+/* Without a folder there is no school year either: the student is kept like one in a Doorlopend folder */
+function assignFolder(s,fid,yr){const f=fid&&folders.find(x=>x.id===fid);if(!f||f.kind==="open")makeOpen(s,f?fid:null);else if(isOpen(s))makeYear(s,fid,yr);else if(s.years[yr])s.years[yr].folder=fid}
+/* Students saved per school year without any folder (how it used to work) move over to having no school year. Done once, on the server's data. */
+function strayYear(s){if(isOpen(s))return false;const ids=new Set(folders.map(f=>f.id)),es=Object.values(s.years||{});return es.length>0&&es.every(e=>!e.folder||!ids.has(e.folder))}
+function settleLoose(){let n=0;students.forEach(s=>{if(writing[s.id]||failed.has(s.id)||!strayYear(s))return;makeOpen(s,null);persist(s.id);n++});if(n){ensureSelection();renderAll()}}
 function setFolderKind(f,kind){const mem=[...students.values()].filter(s=>isOpen(s)?s.years.open.folder===f.id:Object.values(s.years).some(e=>e.folder===f.id));
   if(kind==="open"){mem.forEach(s=>makeOpen(s,f.id));f.kind="open";f.years=[];delete f.rhythms}
   else{const y=ctxYear(f.id);mem.forEach(s=>makeYear(s,f.id,y));f.kind="year";f.years=[]}
@@ -960,18 +1042,26 @@ function setFolderKind(f,kind){const mem=[...students.values()].filter(s=>isOpen
 /* Stopping keeps everything; reactivating a regular student restarts the series from today */
 $("stopStu").addEventListener("click",()=>{const s=current();if(!s||!isOpen(s))return;
   if(s.stopped){delete s.stopped;const r=rhythmOf(s,viewYear);if(r.freq!=="loose"&&s.slot)s.years.open.rhythm={...normRhythm(r),start:today()}}
-  else{s.stopped=today();stoppedOpen.add(s.years.open.folder)}
+  else{s.stopped=today();stoppedOpen.add(s.years.open.folder||"")}
   if(!hasDraft(s.id))lessonDate=defaultDate(s);persist(s.id);renderAll()});
 $("addForm").addEventListener("submit",e=>{e.preventDefault();const name=$("addName").value.trim();if(!name||mode==="loading")return;
   const folder=$("addFolder").hidden?null:($("addFolder").value||null);
-  const fo=folders.find(x=>x.id===folder),yr=ctxYear(folder),id=newId();students.set(id,normalize(id,{name,years:{[fo&&fo.kind==="open"?"open":yr]:{folder,slot:null}},createdAt:Date.now()}));
+  const fo=folders.find(x=>x.id===folder),yr=ctxYear(folder),id=newId();students.set(id,normalize(id,{name,years:{[fo&&fo.kind==="year"?yr:"open"]:{folder:fo?folder:null,slot:null}},createdAt:Date.now()}));
   if(folder)openF.add(folder);
   $("addName").value="";openPanel(null);select(id,yr);persist(id)});
 $("lessonDate").addEventListener("change",e=>setLessonDate(e.target.value));
-function growNote(){const t=$("noteText");t.style.flex="0 0 auto";t.style.minHeight="0";t.style.height="auto";const sh=t.scrollHeight;t.style.height="";t.style.flex="";t.style.minHeight=sh+2+"px"}
-(()=>{let w=0;if(window.ResizeObserver)new ResizeObserver(es=>{const nw=Math.round(es[0].contentRect.width);if(nw&&nw!==w){w=nw;growNote()}}).observe($("noteText"));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(growNote)})();
-$("noteText").addEventListener("input",growNote);
-$("noteText").addEventListener("input",e=>{const s=current();if(!s)return;draftFor(s).text=e.target.value;hideSaveErr();updateDirty()});
+/* Formatting: the buttons and ⌘B / ⌘I / ⌘U. Pasted text comes in without its own styling. */
+const RICH_KEYS={b:"bold",i:"italic",u:"underline"};
+document.addEventListener("selectionchange",richSync);
+document.querySelectorAll(".rich").forEach(w=>{const ed=w.querySelector(".rich-ed"),bar=w.querySelector(".rich-bar");
+  bar.addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+  bar.addEventListener("click",e=>{const b=e.target.closest("[data-cmd]");if(!b||!ed.isContentEditable)return;if(document.activeElement!==ed)richFocusEnd(ed);document.execCommand(b.dataset.cmd);richSync()});
+  ed.addEventListener("keydown",e=>{const cmd=RICH_KEYS[e.key.toLowerCase()];
+    if(cmd&&(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey){e.preventDefault();document.execCommand(cmd);richSync();return}
+    if(e.key==="Enter"&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing&&document.queryCommandSupported("insertLineBreak")){e.preventDefault();document.execCommand("insertLineBreak")}});
+  ed.addEventListener("paste",e=>{const t=e.clipboardData&&e.clipboardData.getData("text/plain");e.preventDefault();if(t)document.execCommand("insertText",false,t)});
+  ed.addEventListener("input",()=>{richEmpty(ed);richSync()})});
+$("noteText").addEventListener("input",e=>{const s=current();if(!s)return;draftFor(s).text=richRead(e.currentTarget);hideSaveErr();updateDirty()});
 function saveLabel(){return"Les opslaan"}
 function flashSaved(){const b=$("saveLesson");b.textContent="Opgeslagen";b.classList.add("done");
   setTimeout(()=>{b.classList.remove("done");b.textContent=saveLabel()},1600)}
@@ -994,6 +1084,22 @@ const LS_SIDE="lesson-web-side-v1";
 let sideOff=false;try{sideOff=localStorage.getItem(LS_SIDE)==="1"}catch(e){}
 function applySide(){const off=sideOff&&!!current()&&!dashOpen&&!groupOpen;$("app").classList.toggle("side-off",off);const t=$("sideToggle");t.setAttribute("aria-expanded",String(!off));t.setAttribute("aria-label",off?"Leerlingen tonen":"Leerlingen verbergen")}
 $("sideToggle").addEventListener("click",()=>{sideOff=!sideOff;try{localStorage.setItem(LS_SIDE,sideOff?"1":"0")}catch(e){}applySide()});
+/* Sidebar width: drag its edge, or focus the edge and use the arrow keys. Double-click goes back to the standard width. */
+const LS_SIDEW="lesson-web-side-w-v1",SIDE_MIN=220,SIDE_MAX=600;
+function sideW(){return Math.round($("side").getBoundingClientRect().width)}
+function setSideW(w,save){const app=$("app");
+  if(w==null)app.style.removeProperty("--side-w");else{w=Math.round(Math.max(SIDE_MIN,Math.min(SIDE_MAX,innerWidth*.5,w)));app.style.setProperty("--side-w",w+"px")}
+  if(save)try{w==null?localStorage.removeItem(LS_SIDEW):localStorage.setItem(LS_SIDEW,String(w))}catch(e){}
+  $("sideResize").setAttribute("aria-valuenow",String(sideW()))}
+try{const w=parseInt(localStorage.getItem(LS_SIDEW),10);if(w>0)$("app").style.setProperty("--side-w",Math.max(SIDE_MIN,Math.min(SIDE_MAX,w))+"px")}catch(e){}
+{const h=$("sideResize");let rs=null;
+  h.addEventListener("pointerdown",e=>{if(e.button>0)return;e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(_){}rs={x:e.clientX,w:sideW(),moved:false};document.body.classList.add("resizing")});
+  h.addEventListener("pointermove",e=>{if(!rs)return;rs.moved=true;setSideW(rs.w+e.clientX-rs.x,false)});
+  const end=()=>{if(!rs)return;const m=rs.moved;rs=null;document.body.classList.remove("resizing");if(m)setSideW(sideW(),true)};
+  h.addEventListener("pointerup",end);h.addEventListener("pointercancel",end);
+  h.addEventListener("dblclick",()=>setSideW(null,true));
+  h.addEventListener("focus",()=>h.setAttribute("aria-valuenow",String(sideW())));
+  h.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();setSideW(sideW()+(e.key==="ArrowRight"?20:-20),true)})}
 if(window.ResizeObserver){const lb=$("lessonbar");new ResizeObserver(()=>document.documentElement.style.setProperty("--barH",lb.offsetHeight+"px")).observe(lb)}
 function unsavedWork(){return!!(pending||failed.size||metaFailed)||[...drafts.values(),...stash.values()].some(isDirty)||[...gdrafts.values()].some(gDirty)}
 window.addEventListener("beforeunload",e=>{if(unsavedWork()){e.preventDefault();e.returnValue=""}});
@@ -1050,7 +1156,7 @@ const justDone=new Set();let todoDoneOpen=false,allDoneOpen=false,todoAddOpen=fa
 const CHECKBOX='<span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 function todoYear(t,s){return t.done&&t.doneAt&&!isOpen(s)?schoolYear(isoOf(new Date(t.doneAt))):viewYear}
 function openTodos(){const r=[];students.forEach(s=>{if(inYear(s))(s.todos||[]).forEach(t=>{if(!t.done&&todoYear(t,s)<=viewYear)r.push([s,t])})});return r}
-function renderTodoCount(){const a=attention(),n=a.noPlan.length+a.unsaved.length+a.todosDue+a.quiet.length+(backupDue()?1:0);$("todoCount").textContent=n?String(n):"";$("dashBtn").setAttribute("aria-label","Overzicht"+(n?", "+n+" punten":""))}
+function renderTodoCount(){const a=attention(),n=a.noPlan.length+a.unsaved.length+a.todosDue+a.quiet.length+a.noFolder.length+(backupDue()?1:0);$("todoCount").textContent=n?String(n):"";$("dashBtn").setAttribute("aria-label","Overzicht"+(n?", "+n+" punten":""))}
 function todoRow(t,meta,del,who){return`<div class="todo${t.done?" done":""}"><button class="tcheck" type="button" role="checkbox" aria-checked="${t.done}" data-todo="${esc(t.id)}" aria-label="${esc((who?who.name+": ":"")+t.text)}">${CHECKBOX}</button><span class="ttext">${who?`<button class="twho" type="button" data-goto="${esc(who.id)}">${esc(who.name)}</button>: `:""}<span class="tlabel" role="button" tabindex="0" data-edit-todo="${esc(t.id)}" title="Tik om te bewerken">${esc(t.text)}</span></span>${meta?`<span class="tmeta">${esc(meta)}</span>`:""}${del?`<button class="tdel" type="button" data-del-todo="${esc(t.id)}" aria-label="To-do verwijderen">×</button>`:""}</div>`}
 /* A to-do due on a lesson that didn't go through (cancelled or student absent) moves on to the next lesson */
 function skipped(s,date){return!!lessonOff(s,date)}
@@ -1239,16 +1345,20 @@ $("lesPanel").addEventListener("click",e=>{const btn=e.target.closest("[data-lp]
     const dr=drafts.get(s.id);if(dr&&dr.date===d)drafts.delete(s.id);stash.delete(s.id+"|"+d);persist(s.id);setLessonDate(defaultDate(s));renderSidebar()};
     if(btn.dataset.has)arm(btn,"Les verwijderen",go,"Tik nog eens: les en notities wissen");else go()}});
 $("lesPanel").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;const b=$("lesPanel").querySelector('[data-lp="doadd"],[data-lp="domove"]');if(b){e.preventDefault();b.click()}});
-function fillRhythm(s){const op=isOpen(s),r=rhythmOf(s,viewYear),fy=yearFolderOf(s),[a,b]=op?["",""]:yearBounds(viewYear);$("slotPanel").dataset.fy=fy?"1":"";
-  setMode(!fy&&r.freq==="loose"?"loose":"periodic");$("rhFreq").value=r.freq==="2week"?"2week":"week";$("rhStart").value=r.start||"";$("rhEnd").value=r.endType;$("rhCount").value=r.count||"";$("rhDate").value=r.end||"";
+function fillRhythm(s){const op=isOpen(s),r=rhythmOf(s,viewYear),fy=yearFolderOf(s),own=!!fy&&r.src==="own",[a,b]=op?["",""]:yearBounds(viewYear);$("slotPanel").dataset.fy=fy?"1":"";$("slotPanel").dataset.own=own?"1":"";
+  setMode((!fy||own)&&r.freq==="loose"?"loose":"periodic");$("rhFreq").value=r.freq==="2week"?"2week":"week";$("rhStart").value=r.start||"";$("rhEnd").value=r.endType;$("rhCount").value=r.count||"";$("rhDate").value=r.end||"";
   ["rhStart","rhDate"].forEach(id=>{$(id).min=a;$(id).max=b});
   $("rhEnd").querySelector('[value="year"]').textContent=op?"Doorlopend":"Einde schooljaar";fillSlotNote(fy,r);
   $("slotErr").hidden=true;syncRhythm()}
-/* In a Schooljaar folder the pop-up only sets day and time: the rhythm belongs to the folder */
-function syncRhythm(){const fy=$("slotPanel").dataset.fy==="1",loose=!fy&&$("slotPanel").dataset.mode==="loose",et=$("rhEnd").value;$("rhPeriodic").hidden=loose;$("rhModeRow").hidden=fy;["rhFreqWrap","rhStartWrap","rhEndWrap"].forEach(id=>{$(id).hidden=fy});$("rhCountWrap").hidden=fy||et!=="count";$("rhDateWrap").hidden=fy||et!=="date"}
-function fillSlotNote(fy,r){const own=r.src==="own";$("slotNote").hidden=!fy;if(!fy)return;$("slotNoteText").textContent=(own?"Eigen ritme: "+(r.freq==="loose"?"losse lessen":rhythmLine(r)):rhythmLine(r))+" ·";$("slotNoteReset").hidden=!own}
+/* In a Schooljaar folder the pop-up only sets day and time: the rhythm belongs to the folder. "Eigen ritme" gives this student a rhythm of their own. */
+function rhythmLocked(){const p=$("slotPanel");return p.dataset.fy==="1"&&p.dataset.own!=="1"}
+function syncRhythm(){const lock=rhythmLocked(),loose=!lock&&$("slotPanel").dataset.mode==="loose",et=$("rhEnd").value;$("rhPeriodic").hidden=loose;$("rhModeRow").hidden=lock;["rhFreqWrap","rhStartWrap","rhEndWrap"].forEach(id=>{$(id).hidden=lock});$("rhCountWrap").hidden=lock||et!=="count";$("rhDateWrap").hidden=lock||et!=="date"}
+function fillSlotNote(fy,r){const own=$("slotPanel").dataset.own==="1";$("slotNote").hidden=!fy;if(!fy)return;$("slotNoteGo").textContent=fy.name+" instellen";$("slotNoteText").textContent=(own?"Eigen ritme voor deze leerling":"Ritme van de map: "+(r.freq==="loose"?"losse lessen":rhythmLine(r)))+" ·";$("slotNoteReset").hidden=!own;$("slotNoteOwn").hidden=own}
 $("slotNoteGo").addEventListener("click",()=>{const s=current(),f=s&&yearFolderOf(s);if(!f)return;closeSlot();openFolderDlg(f,viewYear)});
-$("slotNoteReset").addEventListener("click",()=>{const s=current();if(!s)return;const e=s.years[ykey(s,viewYear)];if(!e)return;delete e.rhythm;if(!hasDraft(s.id))lessonDate=defaultDate(s);fillRhythm(s);renderAll();persist(s.id)});
+$("slotNoteOwn").addEventListener("click",()=>{const s=current();if(!s)return;const r=rhythmOf(s,viewYear);$("slotPanel").dataset.own="1";setMode(r.freq==="loose"?"loose":"periodic");fillSlotNote(yearFolderOf(s),r);$("slotErr").hidden=true;
+  const b=$("rhMode").querySelector('[aria-pressed="true"]');if(b)b.focus()});
+$("slotNoteReset").addEventListener("click",()=>{const s=current();if(!s)return;const e=s.years[ykey(s,viewYear)];if(!e)return;
+  if(e.rhythm){delete e.rhythm;if(!hasDraft(s.id))lessonDate=defaultDate(s);fillRhythm(s);renderAll();persist(s.id)}else fillRhythm(s);$("slotNoteOwn").focus()});
 function setMode(m){$("slotPanel").dataset.mode=m;document.querySelectorAll("#rhMode [data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));syncRhythm()}
 $("rhMode").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(b){setMode(b.dataset.mode);$("slotErr").hidden=true}});
 ["rhFreq","rhEnd"].forEach(id=>$(id).addEventListener("change",syncRhythm));
@@ -1291,7 +1401,7 @@ document.addEventListener("keydown",e=>{if(e.defaultPrevented||!uid)return;const
   const s=current();if(dashOpen||!s||$("view").hidden)return;
   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stepLesson(e.key==="ArrowLeft"?-1:1);return}
   if(e.shiftKey)return;
-  if(k==="n"){e.preventDefault();const n=$("noteText");n.focus();const l=n.value.length;n.setSelectionRange(l,l);return}
+  if(k==="n"){e.preventDefault();richFocusEnd($("noteText"));return}
   if(k==="t"){e.preventDefault();if($("todoAddRow").hidden)$("todoOpen").click();else $("todoInput").focus();return}
   
   if(k==="v"){e.preventDefault();goNext();return}
@@ -1327,20 +1437,21 @@ $("slotBtn").addEventListener("click",()=>{const s=current();if(!s)return;
   $("slotPanel").hidden=false;$("slotBtn").setAttribute("aria-expanded","true");$("slotFrom").focus()});
 $("slotSave").addEventListener("click",()=>{const s=current();if(!s)return;
   const err=$("slotErr"),fail=m=>{err.textContent=m;err.hidden=false};
-  const fy=$("slotPanel").dataset.fy==="1";
-  if(!fy&&$("slotPanel").dataset.mode==="loose"){s.slot=null;s.years[ykey(s,viewYear)].rhythm=normRhythm({freq:"loose"});
+  const fy=$("slotPanel").dataset.fy==="1",own=fy&&$("slotPanel").dataset.own==="1",lock=fy&&!own;
+  if(!lock&&$("slotPanel").dataset.mode==="loose"){s.slot=null;s.years[ykey(s,viewYear)].rhythm=normRhythm({freq:"loose"});
     if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id);return}
   const from=$("slotFrom").value,to=$("slotTo").value,day=$("slotDay").value;
   if(day===""){fail("Kies een dag.");return}
   if(!HHMM.test(from)||!HHMM.test(to)){fail("Vul een begin- en einduur in.");return}
   if(to<=from){fail("Het einde moet na het begin liggen.");return}
-  if(fy){s.slot=normSlot({day,from,to});if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id);return}
+  if(lock){s.slot=normSlot({day,from,to});if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id);return}
   const r=normRhythm({freq:$("rhFreq").value,start:$("rhStart").value,endType:$("rhEnd").value,count:$("rhCount").value,end:$("rhDate").value});
   if(r.endType==="count"&&!r.count){fail("Vul het aantal lessen in.");return}
   if(r.endType==="date"&&!r.end){fail("Kies de datum van de laatste les.");return}
   if(isOpen(s)&&!r.start)r.start=today();
   s.slot=normSlot({day,from,to});const e=s.years[ykey(s,viewYear)];
-  {const inh=normRhythm(inheritedRhythm(s,viewYear));if(JSON.stringify(inh)===JSON.stringify(r))delete e.rhythm;else e.rhythm=r}
+  /* A chosen Eigen ritme is kept even when it matches the folder now, so later changes to the folder don't move this student */
+  if(own)e.rhythm=r;else{const inh=normRhythm(inheritedRhythm(s,viewYear));if(JSON.stringify(inh)===JSON.stringify(r))delete e.rhythm;else e.rhythm=r}
   if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id)});
 $("slotClear").addEventListener("click",()=>{const s=current();if(!s)return;s.slot=null;const e=s.years[ykey(s,viewYear)];if(e)delete e.rhythm;closeSlot();renderAll();persist(s.id)});
 
@@ -1365,7 +1476,9 @@ function attentionNow(){const day=firstLessonDay(),t=today(),[ya]=yearBounds(vie
     const held=L.filter(x=>!x.cancelled&&x.date<=t);if(!held.length)return;const last=held[held.length-1].date,days=daysBetween(last,t),due=days>=70?3:days>=42?2:days>=21?1:0,
       sent=s.texted&&s.texted.last===last?Number(s.texted.stage)||0:0;if(due>sent)quiet.push([s,last,due])});
   quiet.sort((a,b)=>a[1]<b[1]?-1:1);
-  return{day,noPlan,unsaved,todosDue,quiet}}
+  /* Once there are folders, a student who isn't in one yet still needs a place */
+  const noFolder=folders.length?sorted().filter(s=>!s.stopped&&!folderOf(s)).sort(byName):[];
+  return{day,noPlan,unsaved,todosDue,quiet,noFolder}}
 const QUIET_WEEKS=[0,3,6,10];
 function chip(s,date,label){return`<button class="dash-chip" type="button" data-dash-go="${esc(s.id)}"${date?` data-date="${esc(date)}"`:""}>${label?`<small>${esc(label)}</small>`:""}${esc(s.name)}</button>`}
 /* Back-up: download everything as one file, restore from it, reminder after 30 days */
@@ -1396,7 +1509,7 @@ $("restoreGo").addEventListener("click",e=>{if(!restoreData)return;arm(e.current
 $("dash").addEventListener("click",e=>{if(e.target.closest("[data-backup-save]"))downloadBackup()});
 function renderDash(){withYear(schoolYear(today()),renderDashNow)}
 function renderDashNow(){$("dashBackup").hidden=!dashReady;
-  if(!dashReady){$("dashSub").textContent="";$("dashTodos").hidden=true;$("dashBody").innerHTML=`<p class="dash-ok">Je leerlingen worden geladen…</p>`;return}
+  if(!dashReady){$("dash").classList.remove("is-empty");$("dashSub").textContent="";$("dashTodos").hidden=true;$("dashBody").innerHTML=`<p class="dash-ok">Je leerlingen worden geladen…</p>`;return}
   const a=attention(),isToday=a.day===today();
   $("dashSub").hidden=true;
   let html="";
@@ -1404,8 +1517,10 @@ function renderDashNow(){$("dashBackup").hidden=!dashReady;
   if(a.noPlan.length)html+=`<div class="dash-card"><h3>Nog geen plan <span class="tcount">${a.noPlan.length}</span></h3><div class="dash-names">${a.noPlan.map(s=>chip(s,a.day,s.slot&&s.slot.from)).join("")}</div></div>`;
   if(a.unsaved.length)html+=`<div class="dash-card"><h3>Nog geen notities <span class="tcount">${a.unsaved.length}</span></h3><div class="dash-names">${a.unsaved.map(([s,l])=>chip(s,l,fmtShort(l))).join("")}</div></div>`;
   if(a.quiet.length)html+=`<div class="dash-card"><h3>Al 3 weken geen les <span class="tcount">${a.quiet.length}</span></h3><div class="quiet-list">${a.quiet.map(([s,l,st])=>`<div class="quiet-row">${chip(s,null,fmtShort(l)+(st>1?" · "+QUIET_WEEKS[st]+" weken":""))}<button class="ghost quiet-done" type="button" data-texted="${esc(s.id)}" data-last="${esc(l)}" data-stage="${st}">Bericht gestuurd</button></div>`).join("")}</div></div>`;
+  if(a.noFolder.length)html+=`<div class="dash-card"><h3>Nog geen map <span class="tcount">${a.noFolder.length}</span></h3><p class="dash-text">Sleep ${a.noFolder.length===1?"deze leerling":"deze leerlingen"} in de zijbalk naar een map.</p><div class="dash-names">${a.noFolder.map(s=>chip(s,null,"")).join("")}</div></div>`;
   renderTodoAll();const open=openTodos().length,doneAny=!$("todoAllDoneToggle").hidden;
   $("dashTodos").hidden=!open;$("dashTodoCount").textContent=open?String(open):"";
+  $("dash").classList.toggle("is-empty",!html&&!open);
   if(!html&&!open)html=`<div class="dash-empty"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14.5 24.5l6.5 6.5 13-13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="dash-empty-t">Alles is bij. Goed bezig!</p><p class="dash-empty-s">Er staat niets meer open.</p></div>`;
   $("dashBody").innerHTML=html;renderBackup()}
 function openDash(){dashOpen=true;groupOpen=null;allDoneOpen=false;closeDayOff();closeSlot();renderAll();window.scrollTo(0,0)}
@@ -1475,10 +1590,9 @@ function loadGroup(ms,date){const fut=isFuture(date),textOf=m=>joinText(textNote
 function gDirty(d){if(!d)return false;const b=d.base;return d.shared.trim()!==b.shared.trim()||!sameSet(d.pillars,b.pillars)||Object.keys({...d.personal,...b.personal}).some(i=>(d.personal[i]||"").trim()!==(b.personal[i]||"").trim())}
 function gDraft(key,date,ms){const k=key+"#"+date;let d=gdrafts.get(k);if(!d||!gDirty(d)){const b=loadGroup(ms,date);d={shared:b.shared,pillars:new Set(b.pillars),personal:{...b.personal},base:b};gdrafts.set(k,d)}return d}
 function curGDraft(){return groupOpen?gdrafts.get(groupOpen.key+"#"+groupOpen.date):null}
-function growG(){const t=$("gText");t.style.height="auto";t.style.height=Math.max(96,t.scrollHeight+2)+"px"}
 function renderGroup(){const g=groupOpen,ms=groupMembers(g.key);if(!ms.length){groupOpen=null;renderAll();return}
   const date=g.date,fut=isFuture(date),d=gDraft(g.key,date,ms),t=today();
-  $("gName").textContent="Groepsles "+slotText(ms[0].slot);$("gMembers").textContent=ms.map(m=>m.name).join(", ");
+  $("gName").textContent="Groepsles "+slotText(ms[0].slot).replace(/ /g,"\u00a0").replace(/–/g,"\u2060–\u2060");$("gMembers").textContent=ms.map(m=>m.name).join(", ");
   const ds=groupDates(ms);if(!ds.includes(date)){ds.push(date);ds.sort()}
   let n=0,h="";ds.forEach(x=>{const canc=ms.every(m=>{const o=lessonOff(m,x);return o&&o.status==="cancelled"}),pres=ms.filter(m=>hasLessonOn(m,x)&&!lessonOff(m,x)),fin=pres.length&&pres.every(m=>isFinished(m,x)),has=ms.some(m=>textNotes(m,x).length);
     const cls=["sc"];let top,ico="";if(canc){cls.push("st-off");top="valt weg";ico=IC.x}else{top="les "+(++n);if(fin){cls.push("st-saved");ico=IC.check}else if(has){cls.push("st-plan")}}
@@ -1486,9 +1600,9 @@ function renderGroup(){const g=groupOpen,ms=groupMembers(g.key);if(!ms.length){g
     h+=`<button class="${cls.join(" ")}" type="button" data-gdate="${x}" aria-current="${x===date}" title="${esc(cap(dayLabel(x)))}"><span class="ln">${ico}${esc(top)}</span><span class="ld">${dShort(x)}</span></button>`});
   const st=$("gStrip");st.innerHTML=h;const sk=g.key+"|"+date;if(sk!==gStripKey){gStripKey=sk;const c=st.querySelector('[aria-current="true"]');if(c)st.scrollLeft=Math.max(0,c.offsetLeft-st.clientWidth/2+c.offsetWidth/2)}
   $("gHint").textContent=dayLabel(date);
-  const ta=$("gText");ta.placeholder=fut?"Wat wil je deze les samen doen?":"Wat deden jullie samen, wat viel op?";if(document.activeElement!==ta)ta.value=d.shared;growG();
+  const ta=$("gText");ta.dataset.placeholder=fut?"Wat wil je deze les samen doen?":"Wat deden jullie samen, wat viel op?";if(document.activeElement!==ta)richSet(ta,d.shared);
     if(!$("gRows").contains(document.activeElement))$("gRows").innerHTML=ms.map(m=>{const off=lessonOff(m,date),abs=!!(off&&off.status==="absent"),canc=!!(off&&off.status==="cancelled");
-    return`<div class="grow${off?" off":""}"><button class="gname" type="button" data-gopen="${esc(m.id)}">${esc(m.name)}</button>${canc?`<span class="small">valt weg</span>`:`<button class="link foot-link gabs" type="button" data-gabs="${esc(m.id)}" aria-pressed="${abs}">Afwezig</button>`}${fut?"":`<input type="text" class="gpers" data-gpers="${esc(m.id)}" placeholder="Persoonlijke notitie" maxlength="500" value="${esc(d.personal[m.id]||"")}"${off?" disabled":""}>`}</div>`}).join("");
+    return`<div class="grow${off?" off":""}"><button class="gname" type="button" data-gopen="${esc(m.id)}">${esc(m.name)}</button>${canc?`<span class="small">valt weg</span>`:`<button class="link foot-link gabs" type="button" data-gabs="${esc(m.id)}" aria-pressed="${abs}">Afwezig</button>`}${fut?"":`<input type="text" class="gpers" data-gpers="${esc(m.id)}" placeholder="Persoonlijke notitie" maxlength="500" value="${esc(plainText(d.personal[m.id]||""))}"${off?" disabled":""}>`}</div>`}).join("");
   renderGSongs(ms);$("gDirty").hidden=!gDirty(d);const sv=$("gSave");if(!sv.classList.contains("done"))sv.textContent=saveLabel();$("gErr").hidden=true}
 function groupSongs(ms){const open=new Map(),done=new Map();ms.forEach(m=>{const[o,d]=songsOf(m);o.forEach(x=>{const k=x.title.toLowerCase();if(!open.has(k))open.set(k,x)});d.forEach(x=>{const k=x.title.toLowerCase();if(!done.has(k))done.set(k,x)})});
   open.forEach((_,k)=>done.delete(k));return[[...open.values()],[...done.values()]]}
@@ -1505,7 +1619,7 @@ function openGroup(key,date,yr){if(yr&&yr!==viewYear){const m=withYear(yr,()=>gr
 function stepGroup(dir){const g=groupOpen;if(!g)return;const ms=groupMembers(g.key),L=groupDates(ms).filter(x=>!ms.every(m=>lessonOff(m,x))),n=dir>0?L.find(d=>d>g.date):[...L].reverse().find(d=>d<g.date);if(n){g.date=n;renderGroup()}}
 function closeGroup(){groupOpen=null;renderAll()}
 $("gStrip").addEventListener("click",e=>{const c=e.target.closest("[data-gdate]");if(c&&groupOpen){groupOpen.date=c.dataset.gdate;renderGroup()}});
-$("gText").addEventListener("input",e=>{const d=curGDraft();if(!d)return;d.shared=e.target.value;growG();$("gDirty").hidden=!gDirty(d)});
+$("gText").addEventListener("input",e=>{const d=curGDraft();if(!d)return;d.shared=richRead(e.currentTarget);$("gDirty").hidden=!gDirty(d)});
 $("gRows").addEventListener("input",e=>{const i=e.target.closest("[data-gpers]"),d=curGDraft();if(!i||!d)return;d.personal[i.dataset.gpers]=i.value;$("gDirty").hidden=!gDirty(d)});
 $("gRows").addEventListener("click",e=>{const g=groupOpen;if(!g)return;
   const a=e.target.closest("[data-gabs]");if(a){a.blur();const m=students.get(a.dataset.gabs);if(m)setOff(m,g.date,a.getAttribute("aria-pressed")==="true"?"":"absent","");return}
@@ -1544,6 +1658,8 @@ function start(user){
   let gotS=false,gotM=false,lastS=null,lastM=null,metaSig="",allowCache=!navigator.onLine;
   const usableS=snap=>!snap.metadata.fromCache||(allowCache&&snap.docs.length>0);
   const usableM=doc=>!doc.metadata.fromCache||(allowCache&&(doc.exists||!!(lastS&&lastS.docs.length)));
+  /* Only on what the server sent: an old cache could miss folders and move students by mistake */
+  const settle=()=>{if(mode==="cloud"&&lastS&&!lastS.metadata.fromCache&&lastM&&!lastM.metadata.fromCache&&!metaWriting&&!metaFailed)settleLoose()};
   const ready=()=>{if(mode==="loading"&&gotS&&gotM){mode="cloud";dashReady=true;ensureSelection();renderAll()}};
   const takeMeta=doc=>{const d=doc.exists?doc.data():null,sig=JSON.stringify(d);if(gotM&&sig===metaSig)return;gotM=true;metaSig=sig;
     if(!metaWriting&&!metaFailed){folders=normFolders(d&&d.folders);lastBackup=Number(d&&d.lastBackup)||0}
@@ -1556,9 +1672,9 @@ function start(user){
     if(!gotM&&lastM&&usableM(lastM))takeMeta(lastM);
     if(mode==="cloud"){ensureSelection();renderSidebar();renderStudent()}else ready()};
   const lost=e=>{console.error(e);statusErr=e&&e.code==="permission-denied"?"Geen toegang tot je gegevens. Controleer de regels in Firebase.":"De verbinding met de database is weggevallen. Herlaad de pagina om opnieuw te verbinden.";if(mode==="cloud")saveLocal();setStatus()};
-  metaRef.onSnapshot({includeMetadataChanges:true},doc=>{lastM=doc;if(gotM||usableM(doc))takeMeta(doc)},lost);
+  metaRef.onSnapshot({includeMetadataChanges:true},doc=>{lastM=doc;if(gotM||usableM(doc))takeMeta(doc);settle()},lost);
   col.onSnapshot({includeMetadataChanges:true},snap=>{lastS=snap;fromCache=snap.metadata.fromCache;
-    if(gotS?snap.docChanges().length:usableS(snap))takeStudents(snap);setStatus()},lost);
+    if(gotS?snap.docChanges().length:usableS(snap))takeStudents(snap);settle();setStatus()},lost);
   setTimeout(()=>{allowCache=true;if(!gotS&&lastS&&usableS(lastS))takeStudents(lastS);if(!gotM&&lastM&&usableM(lastM))takeMeta(lastM);setStatus()},6000);
   setStatus();
 }
