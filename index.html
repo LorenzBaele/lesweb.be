@@ -222,6 +222,10 @@ body.resizing{cursor:col-resize;-webkit-user-select:none;user-select:none}
 .webcard-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .webcard h2{font-size:18px;font-weight:600;margin:0}
 .songcard{grid-template-columns:minmax(0,1fr)}
+.songtitle{display:flex;align-items:center;gap:2px;min-width:0}
+.songtitle h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.songtitle .fedit{margin:-8px 0}
+#songTitleInput{flex:1;min-width:0;font-size:16px;font-weight:600}
 .song-list{display:grid}
 .tcheck.round span{border-radius:50%}
 .todo.song.done .ttext{text-decoration:none;color:var(--ink-soft)}
@@ -330,7 +334,16 @@ input[type=number]{background:var(--surface);border:1px solid var(--line);border
 .seg button{flex:1;border:0;background:var(--surface);color:var(--ink-soft);padding:8px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:600}
-.rh-fields{display:contents}
+.rh-fields{display:grid;gap:12px;flex-basis:100%}
+.rh-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.slot-lines{display:grid;gap:12px}
+/* A day line: day, then from and to, then the buttons. On a narrow screen from and to drop below the day, together with the buttons. */
+.slot-line,.slot-line .times,.slot-line .line-btns{display:flex;align-items:flex-end;gap:8px}
+.slot-line{flex-wrap:wrap}
+.slot-line+.slot-line .lt{display:none}
+.slot-line select{min-width:140px}
+.slot-line input[type=time]{width:100px;padding-left:10px;padding-right:8px}
+.slot-line .fedit{width:32px;height:44px}
 .dash{display:flex;flex-direction:column;min-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .dash-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:13px;color:var(--ink-soft);margin-top:auto;padding-top:8px}
 .dash-foot .link{min-height:36px;padding:4px 8px;font-size:13px}
@@ -376,20 +389,13 @@ button.subhead[aria-expanded="false"] .chev{transform:rotate(-90deg)}
 .fyear{flex:none;width:76px;min-height:34px;padding:2px 8px;font-size:13px;font-weight:600;border-radius:999px}
 /* Doorlopend folders have no school year: an empty slot as wide as the year picker keeps their count and pencil in line */
 .fyear-gap{flex:none;width:76px}
-.slotnote{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;font-size:14px;color:var(--ink-soft)}
-.slotnote .link{min-height:36px;padding:4px 8px;font-size:14px}
 .fm-card{width:min(520px,100%)}
 .fm-card label:not(.chk){display:grid;gap:4px;font-size:13px;color:var(--ink-soft)}
 .fm-card input[type=text],.fm-card input[type=date],.fm-card input[type=number],.fm-card select{width:100%;min-width:0}
 .fm-sec{display:grid;gap:10px}
-.fm-sec+.fm-sec{border-top:1px solid var(--line);padding-top:14px}
-.fm-sec h3{margin:0;font-size:17px;font-weight:600}
-.fm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (max-width: 420px){.fm-fields{grid-template-columns:minmax(0,1fr)}}
 .fm-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fm-spacer{flex:1}
 #folderDelete[data-armed]{color:var(--danger)}
-#fRhCarry{justify-self:start;padding-left:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
 body.signed-out .app,body.signed-out .rec{display:none!important}
@@ -439,7 +445,7 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
     <div class="side-foot">
       <div class="side-actions">
         <button class="link" id="addToggle" type="button" aria-expanded="false" aria-controls="addForm" title="Leerling toevoegen. In een schooljaarmap komt de leerling in het schooljaar dat die map toont. In een doorlopende map en zonder map is er geen schooljaar: de reeks start wanneer je een lesmoment instelt."><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 5v4M11 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Nieuwe leerling</button>
-        <button class="link" id="newFolderBtn" type="button" aria-haspopup="dialog" title="Map maken: per schooljaar (eigen leerlingen en ritme per jaar) of doorlopend (geen schooljaar)."><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v4M6 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Nieuwe map</button>
+        <button class="link" id="newFolderBtn" type="button" aria-haspopup="dialog" title="Map maken: per schooljaar (eigen leerlingen per jaar, lessen van 1 september tot 30 juni) of doorlopend (geen schooljaar)."><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v4M6 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Nieuwe map</button>
         
         <button class="link" id="stopStu" type="button" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> <span>Leerling stoppen</span></button>
         <button class="link" id="removeStu" type="button" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> <span>Leerling verwijderen</span></button>
@@ -513,17 +519,15 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
         <div class="slotpanel" id="slotPanel" hidden>
           <div class="seg-row" id="rhModeRow"><div class="seg" id="rhMode" role="group" aria-label="Soort lessen"><button type="button" data-mode="periodic" aria-pressed="true">Periodieke lessen</button><button type="button" data-mode="loose" aria-pressed="false">Losse lessen</button></div></div>
           <div class="rh-fields" id="rhPeriodic">
-          <label>Dag<select id="slotDay"><option value="1">maandag</option><option value="2">dinsdag</option><option value="3">woensdag</option><option value="4">donderdag</option><option value="5">vrijdag</option><option value="6">zaterdag</option><option value="0">zondag</option></select></label>
-          <label>Van<input type="time" id="slotFrom"></label>
-          <label>Tot<input type="time" id="slotTo"></label>
-          <label id="rhFreqWrap">Ritme<select id="rhFreq"><option value="week">Elke week</option><option value="2week">Om de twee weken</option></select></label>
-          <label id="rhStartWrap">Eerste les<input type="date" id="rhStart"></label>
-          <label id="rhEndWrap">Einde<select id="rhEnd"><option value="year">Einde schooljaar</option><option value="count">Aantal lessen</option><option value="date">Op datum</option></select></label>
-          <label id="rhCountWrap">Aantal<input type="number" id="rhCount" min="1" max="99" inputmode="numeric"></label>
-          <label id="rhDateWrap">Laatste les<input type="date" id="rhDate"></label>
-          
+            <div class="rh-row">
+              <label id="rhFreqWrap">Ritme<select id="rhFreq"><option value="week">Elke week</option><option value="2week">Om de twee weken</option></select></label>
+              <label id="rhStartWrap">Eerste les<input type="date" id="rhStart"></label>
+              <label id="rhEndWrap">Einde<select id="rhEnd"><option value="year">Einde schooljaar</option><option value="count">Aantal lessen</option><option value="date">Op datum</option></select></label>
+              <label id="rhCountWrap">Aantal<input type="number" id="rhCount" min="1" max="99" inputmode="numeric"></label>
+              <label id="rhDateWrap">Laatste les<input type="date" id="rhDate"></label>
+            </div>
+            <div class="slot-lines" id="slotLines"></div>
           </div>
-          <div class="slotnote" id="slotNote" hidden><span id="slotNoteText"></span><button class="link" type="button" id="slotNoteOwn">Eigen ritme</button><button class="link" type="button" id="slotNoteReset" hidden>Mapritme gebruiken</button><button class="link" type="button" id="slotNoteGo">Map instellen</button></div>
           <div class="panel-actions"><button class="link" type="button" id="slotClear">Wissen</button><button class="btn" type="button" id="slotSave">Bewaren</button></div>
           <p class="err-msg" id="slotErr" hidden style="flex-basis:100%"></p>
         </div>
@@ -558,8 +562,8 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
             </div>
             <p class="err-msg" id="saveErr" hidden></p>
           </div>
-        <aside class="webcard songcard" aria-label="Nummers">
-          <div class="webcard-head"><h2>Nummers</h2><span class="small" id="songShared" hidden>gedeeld met de groep</span></div>
+        <aside class="webcard songcard" id="songCard" aria-label="Nummers">
+          <div class="webcard-head"><div class="songtitle" id="songTitleRow"><h2 id="songTitle">Nummers</h2><button class="fedit" type="button" id="songTitleEdit" aria-label="Titel wijzigen" title="Titel wijzigen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div><input type="text" id="songTitleInput" aria-label="Titel van de lijst" maxlength="40" enterkeyhint="done" autocomplete="off" hidden><span class="small" id="songShared" hidden>gedeeld met de groep</span></div>
           <div class="todo-add"><input type="text" id="songInput" placeholder="Titel" aria-label="Nieuw nummer" maxlength="120" list="songSuggest" enterkeyhint="done" autocomplete="off"><button class="ghost" type="button" id="songAdd">Toevoegen</button></div>
           <div class="song-list" id="songList"></div>
           <datalist id="songSuggest"></datalist>
@@ -599,19 +603,6 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
       <p class="small" id="folderHint"></p>
       <label class="chk"><input type="checkbox" id="folderHol" checked>Vakanties doorstrepen</label>
     </div>
-    <div class="fm-sec" id="fmRhythm">
-      <h3 id="fmYearTitle"></h3>
-      <div class="fm-fields">
-        <label>Ritme<select id="fRhFreq"><option value="week">Elke week</option><option value="2week">Om de twee weken</option></select></label>
-        <label>Eerste les<input type="date" id="fRhStart"></label>
-        <label>Einde<select id="fRhEnd"><option value="year">Einde schooljaar</option><option value="count">Aantal lessen</option><option value="date">Op datum</option></select></label>
-        <label id="fRhCountWrap">Aantal<input type="number" id="fRhCount" min="1" max="99" inputmode="numeric"></label>
-        <label id="fRhDateWrap">Laatste les<input type="date" id="fRhDate"></label>
-      </div>
-      <p class="small">Dag en uur stel je per leerling in. Eerste les leeg laten: vanaf het begin van het schooljaar.</p>
-      <button class="link" type="button" id="fRhCarry" hidden></button>
-    </div>
-    <p class="err-msg" id="fmErr" hidden></p>
     <div class="fm-foot"><button class="link" type="button" id="folderDelete" hidden>Map verwijderen</button><span class="fm-spacer"></span><button class="ghost" type="button" id="folderCancel">Annuleren</button><button class="btn" type="submit" id="folderGo">Maken</button></div>
   </form>
 </div>
@@ -671,13 +662,14 @@ function byName(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:"
 function pillarsFor(){return PILLARS}
 function emptyScores(){const o={};ALL_KEYS.forEach(k=>o[k]=0);return o}
 function cleanScores(s){const o=emptyScores();if(s)ALL_KEYS.forEach(k=>{const v=Number(s[k]);o[k]=v>=0&&v<=5?Math.round(v):0});return o}
-const KNOWN=["id","name","folder","slot","years","createdAt","scores","history","notes","todos","songs","stopped"];
+const KNOWN=["id","name","folder","slot","years","createdAt","scores","history","notes","todos","songs","stopped","songTitle"];
 function normSong(x){const o={...x,id:String(x.id),title:String(x.title||""),from:String(x.from||""),done:!!x.done,createdAt:x.createdAt||0};if(o.done)o.doneOn=String(x.doneOn||x.from||"");else delete o.doneOn;return o}
 /* Every school year has its own student list, lesson times and folders */
 const LEGACY_YEAR="2026-2027",YEAR_RE=/^\d{4}-\d{4}$/,ISO_RE=/^\d{4}-\d{2}-\d{2}$/;
 function normRhythm(x){if(!x||typeof x!=="object")return null;const iso=v=>ISO_RE.test(v||"")?v:"";
   return{freq:["week","2week","loose"].includes(x.freq)?x.freq:"week",start:iso(x.start),endType:["year","count","date"].includes(x.endType)?x.endType:"year",count:Math.max(0,Math.min(99,parseInt(x.count,10)||0)),end:iso(x.end)}}
 function yearExtras(e,o){const r=normRhythm(e.rhythm);if(r)o.rhythm=r;
+  if(o.slot&&Array.isArray(e.moreSlots)){const x=e.moreSlots.map(normSlot).filter(v=>v&&v.day!=null);if(x.length)o.moreSlots=x}
   if(Array.isArray(e.extra)){const x=e.extra.filter(v=>ISO_RE.test(v));if(x.length)o.extra=[...new Set(x)].sort()}
   if(Array.isArray(e.keep)){const x=e.keep.filter(v=>ISO_RE.test(v));if(x.length)o.keep=[...new Set(x)].sort()}
   if(e.moves&&typeof e.moves==="object"){const m={};for(const k in e.moves)if(ISO_RE.test(k)&&ISO_RE.test(e.moves[k]))m[k]=e.moves[k];if(Object.keys(m).length)o.moves=m}
@@ -693,7 +685,6 @@ function hasYear(s,y){return isOpen(s)||!!(s&&s.years&&s.years[y])}
 function withYear(y,fn){const p=viewYear;viewYear=y;try{return fn()}finally{viewYear=p}}
 function ctxYear(cid){return cYear.get(cid||"")||schoolYear(today())}
 function folderIn(s,yr){const e=s.years[isOpen(s)?"open":yr];return e&&e.folder||null}
-function yearFolderOf(s){const e=s&&s.years&&s.years[ykey(s)],f=e&&e.folder&&folders.find(x=>x.id===e.folder);return f&&f.kind==="year"?f:null}
 function pickYear(s,yr){if(!s||isOpen(s))return viewYear;if(yr&&s.years[yr])return yr;if(s.years[viewYear])return viewYear;const c=schoolYear(today());if(s.years[c])return c;const k=Object.keys(s.years).filter(y=>YEAR_RE.test(y)).sort();return k[k.length-1]||viewYear}
 function fixCtx(){const s=current();if(s&&!isOpen(s)&&!s.years[viewYear])viewYear=selYear=pickYear(s,null)}
 function yearChoices(sel){const c=schoolYear(today()),set=new Set([c,yearShift(c,1),sel]);students.forEach(s=>Object.keys(s.years).forEach(y=>{if(YEAR_RE.test(y))set.add(y)}));return[...set].sort()}
@@ -715,19 +706,24 @@ const STATUS={cancelled:"Ging niet door",absent:"Afwezig"};
 function extras(d,known){const o={};for(const k in d)if(!known.includes(k))o[k]=d[k];return o}
 function normNote(n){const o={...n,id:String(n.id),date:String(n.date||""),text:String(n.text||""),pillars:Array.isArray(n.pillars)?n.pillars.filter(p=>LABEL[p]):[],createdAt:n.createdAt||0};
   if(STATUS[n.status]){o.status=n.status;o.reason=String(n.reason||"")}else{delete o.status;delete o.reason}return o}
-function normalize(id,d){d=d||{};return yearProps({...extras(d,KNOWN),...(ISO_RE.test(d.stopped||"")?{stopped:d.stopped}:{}),id,name:String(d.name||"Naamloos"),years:normYears(d),createdAt:d.createdAt||Date.now(),scores:cleanScores(d.scores),
+function normalize(id,d){d=d||{};return yearProps({...extras(d,KNOWN),...(ISO_RE.test(d.stopped||"")?{stopped:d.stopped}:{}),...(typeof d.songTitle==="string"&&d.songTitle.trim()?{songTitle:d.songTitle.trim().slice(0,40)}:{}),id,name:String(d.name||"Naamloos"),years:normYears(d),createdAt:d.createdAt||Date.now(),scores:cleanScores(d.scores),
   history:Array.isArray(d.history)?d.history.filter(h=>h&&h.date).map(h=>({...h,date:String(h.date),scores:cleanScores(h.scores)})):[],
   notes:Array.isArray(d.notes)?d.notes.filter(n=>n&&n.id).map(normNote):[],
   todos:Array.isArray(d.todos)?d.todos.filter(t=>t&&t.id).map(normTodo):[],
   songs:Array.isArray(d.songs)?d.songs.filter(x=>x&&x.id&&x.title).map(normSong):[]})}
-function normFolders(a){return Array.isArray(a)?a.filter(f=>f&&f.id&&f.name).map(f=>{const kind=f.kind==="open"?"open":"year",o={id:String(f.id),name:String(f.name),kind,years:kind==="open"?[]:Array.isArray(f.years)?f.years.filter(y=>YEAR_RE.test(y)):[LEGACY_YEAR],holidays:typeof f.holidays==="boolean"?f.holidays:kind!=="open"};
-  if(f.rhythms&&typeof f.rhythms==="object"){const r={};for(const y in f.rhythms){const n=normRhythm(f.rhythms[y]);if(YEAR_RE.test(y)&&n)r[y]=n}if(Object.keys(r).length)o.rhythms=r}return o}):[]}
+function normFolders(a){return Array.isArray(a)?a.filter(f=>f&&f.id&&f.name).map(f=>{const kind=f.kind==="open"?"open":"year",o={id:String(f.id),name:String(f.name),kind,years:kind==="open"?[]:Array.isArray(f.years)?f.years.filter(y=>YEAR_RE.test(y)):[LEGACY_YEAR],holidays:typeof f.holidays==="boolean"?f.holidays:kind!=="open"};return o}):[]}
 const HHMM=/^([01]\d|2[0-3]):[0-5]\d$/;
 function normSlot(x){if(!x||!HHMM.test(x.from)||!HHMM.test(x.to)||x.to<=x.from)return null;const day=x.day===null||x.day===undefined||x.day===""?null:Number(x.day);return{day:day>=0&&day<=6?day:null,from:x.from,to:x.to}}
 const DAYS=["zo","ma","di","wo","do","vr","za"];
 function slotText(sl){return sl?(sl.day!=null?DAYS[sl.day]+" ":"")+sl.from+" – "+sl.to:""}
+/* Lessons on several days a week: slot is the first line (the earliest in the week), moreSlots holds the other days */
+function slotsOf(e){return e&&e.slot?[e.slot,...(e.moreSlots||[])]:[]}
+function stuSlots(s,yr){return slotsOf(s&&s.years&&s.years[ykey(s,yr)])}
+function setSlots(s,list){s.slot=list[0]||null;const e=s.years[ykey(s)];if(list.length>1)e.moreSlots=list.slice(1);else delete e.moreSlots}
+function weekKey(sl){return(sl.day==null?-1:(sl.day+6)%7)*1440+mins(sl.from)}
+function slotsText(list){return list.map(slotText).join(", ")}
 function body(s){const{id,...rest}=s;return{...rest,todos:s.todos||[],songs:s.songs||[],name:s.name,years:s.years,createdAt:s.createdAt,scores:s.scores,history:s.history,notes:s.notes}}
-function startKey(s){return s.slot?(s.slot.day==null?-1:(s.slot.day+6)%7)*1440+mins(s.slot.from):1e9}
+function startKey(s){return s.slot?weekKey(s.slot):1e9}
 function sorted(){return[...students.values()].filter(inYear).sort((a,b)=>startKey(a)-startKey(b)||byName(a,b))}
 function sortedFolders(){return yearFolders().sort(byName)}
 function current(){return selectedId?students.get(selectedId):null}
@@ -789,7 +785,7 @@ function persistMeta(){
 }
 
 
-function slotKey(s){return s.slot&&s.slot.day!=null?s.slot.day+"|"+s.slot.from+"|"+s.slot.to:null}
+function slotKey(s){const l=stuSlots(s);return l.length&&l[0].day!=null?l.map(x=>x.day+"|"+x.from+"|"+x.to).join(";"):null}
 /* Students sharing a lesson time (a group) get a thin line along their rows */
 function rowsHtml(list){return list.map((s,i)=>{const k=slotKey(s),pk=i>0?slotKey(list[i-1]):null,nk=i<list.length-1?slotKey(list[i+1]):null;
   const up=k&&k===pk,down=k&&k===nk;return(down&&!up?`<button class="ghead" type="button" data-group="${esc(k)}" data-year="${viewYear}" aria-current="${!!(groupOpen&&groupOpen.key===k)}">Groepsles</button>`:"")+stuBtn(s,up||down?(up&&down?"grp grp-mid":up?"grp grp-last":"grp grp-first"):"")}).join("")}
@@ -797,7 +793,7 @@ function stuBtn(s,grp){return`<button class="stu${grp?" "+grp:""}${s.stopped?" s
 function lastHeld(s){const L=lessonList(s,viewYear);for(let i=L.length-1;i>=0;i--)if(isFinished(s,L[i].date))return L[i].date;return""}
 /* Loose and stopped private students show when they last had a lesson */
 function stuTime(s){if(isOpen(s)&&(s.stopped||rhythmOf(s,viewYear).freq==="loose")){const l=lastHeld(s);return l?`<span class="stime">laatst ${esc(fmtShort(l))}</span>`:""}
-  return rhythmOf(s,viewYear).freq==="loose"?`<span class="stime">los</span>`:s.slot?`<span class="stime">${esc(slotText(s.slot))}</span>`:""}
+  return rhythmOf(s,viewYear).freq==="loose"?`<span class="stime">los</span>`:s.slot?(l=>`<span class="stime"${l.length>1?` title="${esc(slotsText(l))}"`:""}>${esc(slotText(s.slot))}${l.length>1?" +"+(l.length-1):""}</span>`)(stuSlots(s)):""}
 /* A Doorlopend folder: one list, with students who stopped in a collapsed Gestopt list */
 function openFolderHtml(f,items){const act=items.filter(s=>!s.stopped),stop=items.filter(s=>s.stopped),fk=f?f.id:"";
 
@@ -840,8 +836,7 @@ function renderSidebar(){
 
   
 function copyYear(from,to,cid){
-  students.forEach(s=>{const e=isOpen(s)?null:s.years[from];if(e&&!s.years[to]&&(e.folder||"")===cid){s.years[to]={folder:e.folder,slot:e.slot?{...e.slot}:null};if(e.rhythm)s.years[to].rhythm=carryRhythm(e.rhythm);persist(s.id)}});
-  const cf=folders.find(f=>f.id===cid);if(cf&&cf.rhythms&&cf.rhythms[from]&&!cf.rhythms[to]){cf.rhythms[to]=carryRhythm(cf.rhythms[from]);persistMeta()}
+  students.forEach(s=>{const e=isOpen(s)?null:s.years[from];if(e&&!s.years[to]&&(e.folder||"")===cid){s.years[to]={folder:e.folder,slot:e.slot?{...e.slot}:null};if(e.slot&&e.moreSlots)s.years[to].moreSlots=e.moreSlots.map(x=>({...x}));if(e.rhythm)s.years[to].rhythm=carryRhythm(e.rhythm);persist(s.id)}});
   renderAll()}
 function navOrder(){const cur=current(),fid=folderOf(cur);return sorted().filter(s=>folderOf(s)===fid&&(!s.stopped||(cur&&cur.stopped)))}
 function stepStudent(dir){const o=navOrder(),i=o.findIndex(s=>s.id===selectedId),s=o[i+dir];if(i>=0&&s){const d=lessonDate;select(s.id);if(d&&d!==lessonDate&&hasLessonOn(s,d))setLessonDate(d)}}
@@ -875,7 +870,7 @@ function renderStudent(){
   $("empty").hidden=true;$("view").hidden=false;
   const d=draftFor(s);
   $("studentName").textContent=s.name;$("studentName").title=s.name;$("groupBtn").hidden=!isGroupStudent(s);
-  const sb=$("slotBtn"),rr=rhythmOf(s,viewYear);const lbl=rr.freq==="loose"?"Losse lessen":s.slot?slotText(s.slot)+" · "+rhythmShort(rr):"Lesmoment instellen";sb.textContent=lbl;sb.classList.toggle("unset",rr.freq!=="loose"&&!s.slot);sb.setAttribute("aria-label",lbl+(rr.freq==="loose"||s.slot?", wijzigen":""));
+  const sb=$("slotBtn"),rr=rhythmOf(s,viewYear);const lbl=rr.freq==="loose"?"Losse lessen":s.slot?slotsText(stuSlots(s))+" · "+rhythmShort(rr):"Lesmoment instellen";sb.textContent=lbl;sb.classList.toggle("unset",rr.freq!=="loose"&&!s.slot);sb.setAttribute("aria-label",lbl+(rr.freq==="loose"||s.slot?", wijzigen":""));
   if(document.activeElement!==$("noteText"))richSet($("noteText"),d.text);
   if(document.activeElement!==$("lessonDate"))$("lessonDate").value=lessonDate;{const[ya,yb]=boundsOf(s,viewYear);$("lessonDate").min=ya;$("lessonDate").max=yb}
   const fut=isFuture(lessonDate),ph=$("planHint");
@@ -983,42 +978,28 @@ $("removeStu").addEventListener("click",e=>{const s=current();if(!s)return;const
   setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;lbl.textContent="Leerling verwijderen"}},3000)});
 $("folderForm").addEventListener("submit",e=>{e.preventDefault();const name=$("folderName").value.trim();if(!name||mode==="loading")return;
   const kind=$("folderKind").querySelector('[aria-pressed="true"]').dataset.kind,hol=$("folderHol").checked,ed=folders.find(x=>x.id===$("folderForm").dataset.edit);
-  let r=null,nf=null;
-  if(kind==="year"){r=normRhythm({freq:$("fRhFreq").value,start:$("fRhStart").value,endType:$("fRhEnd").value,count:$("fRhCount").value,end:$("fRhDate").value});
-    if(r.endType==="count"&&!r.count){fmFail("Vul het aantal lessen in.");return}
-    if(r.endType==="date"&&!r.end){fmFail("Kies de datum van de laatste les.");return}}
   if(ed){ed.name=name;ed.holidays=hol;if(ed.kind!==kind)setFolderKind(ed,kind)}
-  else folders.push(nf={id:newId(),name,kind,holidays:hol,years:[]});
-  const fo=ed||nf;
-  if(kind==="year"){const yr=$("fmRhythm").dataset.year,rh={...(fo.rhythms||{})};if(JSON.stringify(r)===JSON.stringify(normRhythm({freq:"week"})))delete rh[yr];else rh[yr]=r;if(Object.keys(rh).length)fo.rhythms=rh;else delete fo.rhythms}
+  else folders.push({id:newId(),name,kind,holidays:hol,years:[]});
   closeFolderDlg();persistMeta();renderAll()});
 /* Folder kinds: a Schooljaar folder keeps a list per school year, a Doorlopend folder has no school year at all */
 function setFolderKindUi(kind,fresh){document.querySelectorAll("#folderKind [data-kind]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kind===kind)));
-  $("folderHint").textContent=kind==="open"?"Geen schooljaar: leerlingen starten en stoppen wanneer ze willen.":"Elk schooljaar heeft eigen leerlingen en lesmomenten.";
-  $("fmRhythm").hidden=kind==="open";if(fresh)$("folderHol").checked=kind!=="open"}
+  $("folderHint").textContent=kind==="open"?"Geen schooljaar: leerlingen starten en stoppen wanneer ze willen.":"De lessen lopen van 1 september tot 30 juni. Dag, uur en ritme stel je per leerling in.";
+  if(fresh)$("folderHol").checked=kind!=="open"}
 $("folderKind").addEventListener("click",e=>{const b=e.target.closest("[data-kind]");if(!b)return;setFolderKindUi(b.dataset.kind,true);
   const ed=folders.find(x=>x.id===$("folderForm").dataset.edit);if(ed&&ed.kind!==b.dataset.kind)$("folderHint").textContent+=b.dataset.kind==="open"?" De leerlingen gaan mee; hun lesmomenten per schooljaar worden samengevoegd tot één.":" De leerlingen gaan mee naar schooljaar "+yearShort(ctxYear(ed.id))+"."});
 let fmReturn=null;
-/* Map instellen: name, kind and holidays for the folder, plus the rhythm of one school year (the same for every student in the folder) */
-function openFolderDlg(f,yr0){const yr=yr0||(f?ctxYear(f.id):schoolYear(today()));fmReturn=document.activeElement;$("folderForm").dataset.edit=f?f.id:"";$("fmTitle").textContent=f?"Map instellen":"Nieuwe map";$("folderName").value=f?f.name:"";setFolderKindUi(f?f.kind:"year",!f);if(f)$("folderHol").checked=f.holidays!==false;
-  $("folderGo").textContent=f?"Bewaren":"Maken";fillFolderRhythm(f,yr);const dl=$("folderDelete");delete dl.dataset.armed;dl.textContent="Map verwijderen";dl.hidden=!f||folderUsed(f.id);$("fmErr").hidden=true;$("folderModal").hidden=false;document.body.style.overflow="hidden";$("folderName").focus()}
+/* Map instellen: name, kind and holidays. A Schooljaar folder has no settings of its own: lessons run every week from 1 September to 30 June. */
+function openFolderDlg(f){fmReturn=document.activeElement;$("folderForm").dataset.edit=f?f.id:"";$("fmTitle").textContent=f?"Map instellen":"Nieuwe map";$("folderName").value=f?f.name:"";setFolderKindUi(f?f.kind:"year",!f);if(f)$("folderHol").checked=f.holidays!==false;
+  $("folderGo").textContent=f?"Bewaren":"Maken";const dl=$("folderDelete");delete dl.dataset.armed;dl.textContent="Map verwijderen";dl.hidden=!f||folderUsed(f.id);$("folderModal").hidden=false;document.body.style.overflow="hidden";$("folderName").focus()}
 function closeFolderDlg(){$("folderModal").hidden=true;document.body.style.overflow=live?"hidden":"";if(fmReturn&&fmReturn.isConnected&&fmReturn.focus)fmReturn.focus();fmReturn=null}
 function folderUsed(id){return[...students.values()].some(s=>isOpen(s)?s.years.open.folder===id:Object.values(s.years).some(e=>e.folder===id))}
-function fmFail(m){$("fmErr").textContent=m;$("fmErr").hidden=false}
-function setFolderRh(r){$("fRhFreq").value=r.freq==="2week"?"2week":"week";$("fRhStart").value=r.start||"";$("fRhEnd").value=r.endType;$("fRhCount").value=r.count||"";$("fRhDate").value=r.end||""}
-function fillFolderRhythm(f,yr){const r=(f&&f.rhythms&&f.rhythms[yr])||{freq:"week",start:"",endType:"year",count:0,end:""},[a,b]=yearBounds(yr),pv=f&&f.rhythms&&f.rhythms[yearShift(yr,-1)];
-  $("fmRhythm").dataset.year=yr;$("fmYearTitle").textContent="Schooljaar "+yearShort(yr);setFolderRh(r);["fRhStart","fRhDate"].forEach(id=>{$(id).min=a;$(id).max=b});
-  const c=$("fRhCarry");c.hidden=!(pv&&!(f.rhythms&&f.rhythms[yr]));c.textContent="Instellingen overnemen uit "+yearShort(yearShift(yr,-1));syncFolderRh()}
-function syncFolderRh(){const et=$("fRhEnd").value;$("fRhCountWrap").hidden=et!=="count";$("fRhDateWrap").hidden=et!=="date"}
-$("fRhEnd").addEventListener("change",syncFolderRh);
-$("fRhCarry").addEventListener("click",()=>{const f=folders.find(x=>x.id===$("folderForm").dataset.edit),yr=$("fmRhythm").dataset.year,pv=f&&f.rhythms&&f.rhythms[yearShift(yr,-1)];if(!pv)return;setFolderRh(carryRhythm(pv));$("fRhCarry").hidden=true;syncFolderRh()});
 $("fmClose").addEventListener("click",closeFolderDlg);
 $("folderDelete").addEventListener("click",e=>{const id=$("folderForm").dataset.edit;if(!id)return;arm(e.currentTarget,"Map verwijderen",()=>{folders=folders.filter(x=>x.id!==id);cYear.delete(id);openF.delete(id);closeFolderDlg();persistMeta();renderAll()})});
 function firstNote(s,yr){const[a,b]=yearBounds(yr);let d="";s.notes.forEach(n=>{if(!n.planned&&n.date>=a&&n.date<=b&&n.date<=today()&&(!d||n.date<d))d=n.date});return d}
 /* Into a Doorlopend folder: the per-year settings merge into one entry. Notes, songs and to-do's stay untouched. */
 function makeOpen(s,fid){if(isOpen(s)){s.years.open.folder=fid;return}
   const ys=Object.keys(s.years).filter(y=>YEAR_RE.test(y)).sort(),last=ys[ys.length-1],o={folder:fid,slot:null};
-  ys.forEach(y=>{const e=s.years[y];if(e.slot)o.slot={...e.slot};
+  ys.forEach(y=>{const e=s.years[y];if(e.slot){o.slot={...e.slot};if(e.moreSlots)o.moreSlots=e.moreSlots.map(x=>({...x}));else delete o.moreSlots}
     ["extra","keep"].forEach(k=>{if(e[k])o[k]=[...new Set([...(o[k]||[]),...e[k]])].sort()});
     ["moves","times"].forEach(k=>{if(e[k])o[k]={...(o[k]||{}),...e[k]}})});
   if(last){const r=rhythmOf(s,last),ya=yearBounds(last)[0],t=today();if(r.freq==="loose"||o.slot)o.rhythm=normRhythm({freq:r.freq,start:r.freq==="loose"?"":(r.start||firstNote(s,last)||(ya>t?ya:t)),endType:r.endType,count:r.count,end:r.end})}
@@ -1026,6 +1007,7 @@ function makeOpen(s,fid){if(isOpen(s)){s.years.open.folder=fid;return}
 /* Out of a Doorlopend folder, back into the school year you are viewing */
 function makeYear(s,fid,yr){const o=s.years.open;if(!o)return;const[a,b]=yearBounds(yr),e={folder:fid||null,slot:o.slot||null},
   inb=m=>{const x={};for(const k in m||{})if(k>=a&&k<=b)x[k]=m[k];return Object.keys(x).length?x:null};
+  if(o.slot&&o.moreSlots)e.moreSlots=o.moreSlots.map(x=>({...x}));
   if(o.rhythm)e.rhythm=carryRhythm(o.rhythm);
   ["extra","keep"].forEach(k=>{const x=(o[k]||[]).filter(d=>d>=a&&d<=b);if(x.length)e[k]=x});
   ["moves","times"].forEach(k=>{const x=inb(o[k]);if(x)e[k]=x});
@@ -1036,7 +1018,7 @@ function assignFolder(s,fid,yr){const f=fid&&folders.find(x=>x.id===fid);if(!f||
 function strayYear(s){if(isOpen(s))return false;const ids=new Set(folders.map(f=>f.id)),es=Object.values(s.years||{});return es.length>0&&es.every(e=>!e.folder||!ids.has(e.folder))}
 function settleLoose(){let n=0;students.forEach(s=>{if(writing[s.id]||failed.has(s.id)||!strayYear(s))return;makeOpen(s,null);persist(s.id);n++});if(n){ensureSelection();renderAll()}}
 function setFolderKind(f,kind){const mem=[...students.values()].filter(s=>isOpen(s)?s.years.open.folder===f.id:Object.values(s.years).some(e=>e.folder===f.id));
-  if(kind==="open"){mem.forEach(s=>makeOpen(s,f.id));f.kind="open";f.years=[];delete f.rhythms}
+  if(kind==="open"){mem.forEach(s=>makeOpen(s,f.id));f.kind="open";f.years=[]}
   else{const y=ctxYear(f.id);mem.forEach(s=>makeYear(s,f.id,y));f.kind="year";f.years=[]}
   mem.forEach(s=>persist(s.id))}
 /* Stopping keeps everything; reactivating a regular student restarts the series from today */
@@ -1120,15 +1102,14 @@ document.addEventListener("visibilitychange",()=>{if(live&&document.visibilitySt
 $("recBtn").addEventListener("click",()=>{if(!live){startLesson();$("clockStop").focus()}});
 $("clockStop").addEventListener("click",()=>{stopLesson();$("recBtn").focus()});
 function isoOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function lessonDay(s){return s&&s.slot&&s.slot.day!=null?s.slot.day:null}
 function onWeekday(iso,wd,dir){const d=parseIso(iso);if(wd!=null)while(d.getDay()!==wd)d.setDate(d.getDate()+dir);return isoOf(d)}
 function nextClassDate(s,wholeDay){const L=lessonList(s,viewYear).map(x=>x.date),t=today();
-  const d=L.includes(t)&&(wholeDay||!s.slot||nowMins()<mins(s.slot.to))?t:L.find(x=>x>t);return d?effDue({due:d},s):null}
+  const d=L.includes(t)&&(wholeDay||!lessonTime(s,t)||nowMins()<mins(lessonTime(s,t).to))?t:L.find(x=>x>t);return d?effDue({due:d},s):null}
 function defaultDate(s){const n=nextClassDate(s,true);if(n)return n;const L=lessonList(s,viewYear);if(L.length)return L[L.length-1].date;const[a,b]=boundsOf(s,viewYear),t=today();return t<a?a:t>b?b:t}
 function stepDate(iso,dir,s){if(s&&s.years&&ISO_RE.test(iso||"")){const L=lessonList(s,schoolYear(iso)).map(x=>x.date),n=dir>0?L.find(x=>x>iso):[...L].reverse().find(x=>x<iso);if(n)return n}
-  const d=parseIso(iso)||new Date(),wd=lessonDay(s);
-  if(wd==null){d.setDate(d.getDate()+7*dir);return isoOf(d)}
-  do{d.setDate(d.getDate()+dir)}while(d.getDay()!==wd);return isoOf(d)}
+  const d=parseIso(iso)||new Date(),wds=s?stuSlots(s).map(x=>x.day).filter(x=>x!=null):[];
+  if(!wds.length){d.setDate(d.getDate()+7*dir);return isoOf(d)}
+  do{d.setDate(d.getDate()+dir)}while(!wds.includes(d.getDay()));return isoOf(d)}
 function nextLessonDate(s){const t=today(),d=lessonList(s,viewYear).map(x=>x.date).find(x=>x>t);return d?effDue({due:d},s):null}
 function goNext(){const s=current();if(s)setLessonDate(defaultDate(s))}
 function dateOnSelect(s){if(!s)return today();const d=drafts.get(s.id);return d&&isDirty(d)&&d.date?d.date:defaultDate(s)}
@@ -1216,7 +1197,7 @@ $("todoAllDoneToggle").addEventListener("click",()=>{allDoneOpen=!allDoneOpen;re
 /* Lesson calendar: lessons follow a rhythm (the student's own, or the folder's), show Flemish school holidays struck through (if the folder wants that),
    and can be cancelled, marked absent, moved or added. With a number of lessons, only lessons that took place count. */
 const MONTHS=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"],FREE_CACHE={},BASE_MEMO=new Map();
-const IC={check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',pen:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',x:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+const IC={plus:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',pen:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',x:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
 let lp=null,stripKey="";
 function addDays(iso,n){const d=parseIso(iso);d.setDate(d.getDate()+n);return isoOf(d)}
 function dShort(iso){const d=parseIso(iso);return DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]}
@@ -1228,23 +1209,25 @@ function freeDays(yr){if(FREE_CACHE[yr])return FREE_CACHE[yr];const set=new Map(
   range(addDays(es,-48),7,"krokusvakantie");one(em,"paasmaandag");one(addDays(es,39),"hemelvaart");one(addDays(es,50),"pinkstermaandag");one(a+"-11-11","wapenstilstand");one((a+1)+"-05-01","dag van de arbeid");
   return FREE_CACHE[yr]=set}
 function freeName(iso){const m=+iso.slice(5,7);return m===7||m===8?"zomervakantie":freeDays(schoolYear(iso)).get(iso)||""}
-function inheritedRhythm(s,yr){const k=ykey(s,yr),e=s.years&&s.years[k]||{},f=e.folder&&folders.find(x=>x.id===e.folder),fr=f&&f.rhythms&&f.rhythms[k];
-  return fr?{...fr,src:"folder",fname:f.name}:{freq:"week",start:"",endType:"year",count:0,end:"",src:"default"}}
-function rhythmOf(s,yr){const e=s.years&&s.years[ykey(s,yr)]||{};return e.rhythm?{...e.rhythm,src:"own"}:inheritedRhythm(s,yr)}
-function rhythmLine(r){const t=[r.freq==="2week"?"Om de 2 weken":"Elke week"];if(r.start)t.push("vanaf "+fmtShort(r.start));
-  t.push(r.endType==="count"&&r.count?r.count+" lessen":r.endType==="date"&&r.end?"tot "+fmtShort(r.end):"tot 30 jun");return t.join(" · ")}
+/* Without a rhythm of its own a student has lessons every week, from 1 September to 30 June in a school year */
+function inheritedRhythm(){return{freq:"week",start:"",endType:"year",count:0,end:"",src:"default"}}
+function rhythmOf(s,yr){const k=ykey(s,yr),e=s.years&&s.years[k]||{},r=e.rhythm?{...e.rhythm,src:"own"}:inheritedRhythm(s,yr);
+  /* A school year has no first lesson or end of its own: 1 September to 30 June */
+  return k!=="open"&&r.freq!=="loose"?{...r,start:"",endType:"year",count:0,end:""}:r}
 function rhythmShort(r){if(r.freq==="loose")return"losse lessen";if(r.endType==="count"&&r.count)return r.count+" lessen"+(r.freq==="2week"?", om de 2 weken":"");
   return(r.freq==="2week"?"om de 2 weken":"elke week")+(r.endType==="date"&&r.end?" tot "+fmtShort(r.end):"")}
-function baseDates(s,yr,wd,r){const op=yr==="open",sp=r.freq==="2week"?14:7;let stop,start;
+/* With "om de 2 weken" all days of a student fall in the same week: the week of the first lesson, then every other week */
+function baseDates(s,yr,wds,r){const op=yr==="open",sp=r.freq==="2week"?14:7;let stop,start;
   if(op){start=r.start||today();stop=r.endType==="date"&&r.end?r.end:r.endType==="count"?addDays(start,sp*((r.count||0)+60)):addDays(today(),371);if(s.stopped&&s.stopped<stop)stop=s.stopped}
   else{const[ya,yb]=yearBounds(yr);stop=r.endType==="date"&&r.end?r.end:(r.endType==="count"?yb:yb.slice(0,4)+"-06-30");start=r.start&&r.start>=ya&&r.start<=yb?r.start:ya}
-  const key=[yr,wd,r.freq,start,stop].join("|");
-  if(BASE_MEMO.has(key))return BASE_MEMO.get(key);const out=[],step=r.freq==="2week"?14:7;let d=onWeekday(start,wd,1);
-  for(let i=0;i<(op?500:60)&&d<=stop;i++,d=addDays(d,step))out.push(d);BASE_MEMO.set(key,out);return out}
-function lessonList(s,yr){const k=ykey(s,yr),e=s.years&&s.years[k]||{},r=rhythmOf(s,yr),wd=e.slot&&e.slot.day!=null?e.slot.day:null,[ya,yb]=boundsOf(s,yr),lim=k==="open"&&s.stopped&&s.stopped<yb?s.stopped:yb,moves=e.moves||{};
+  const key=[yr,wds.join(","),r.freq,start,stop].join("|");
+  if(BASE_MEMO.has(key))return BASE_MEMO.get(key);const out=[],mon=onWeekday(wds.map(wd=>onWeekday(start,wd,1)).sort()[0],1,-1);
+  wds.forEach(wd=>{let d=onWeekday(mon,wd,1);while(d<start)d=addDays(d,sp);for(let i=0;i<(op?500:60)&&d<=stop;i++,d=addDays(d,sp))out.push(d)});
+  out.sort();BASE_MEMO.set(key,out);return out}
+function lessonList(s,yr){const k=ykey(s,yr),e=s.years&&s.years[k]||{},r=rhythmOf(s,yr),wds=slotsOf(e).map(x=>x.day).filter(x=>x!=null),[ya,yb]=boundsOf(s,yr),lim=k==="open"&&s.stopped&&s.stopped<yb?s.stopped:yb,moves=e.moves||{};
   const canc=new Set(),own=new Set(),stat=new Set(),saved=new Set();s.notes.forEach(n=>{if(n.planned||n.date<ya||n.date>yb||(!n.status&&n.date>today()))return;own.add(n.date);if(n.status){stat.add(n.date);if(n.status==="cancelled")canc.add(n.date)}else saved.add(n.date)});
   const map=new Map();
-  if(r.freq!=="loose"&&wd!=null)baseDates(s,k,wd,r).forEach(d=>{if(!moves[d])map.set(d,{date:d,kind:"base"})});
+  if(r.freq!=="loose"&&wds.length)baseDates(s,k,wds,r).forEach(d=>{if(!moves[d])map.set(d,{date:d,kind:"base"})});
   for(const f in moves){const t=moves[f];if(t>=ya&&t<=lim)map.set(t,{date:t,kind:"moved",from:f})}
   (e.extra||[]).forEach(d=>{if(d>=ya&&d<=lim&&!map.has(d))map.set(d,{date:d,kind:"extra"})});
   own.forEach(d=>{if(!map.has(d))map.set(d,{date:d,kind:"note"})});
@@ -1256,7 +1239,8 @@ function lessonList(s,yr){const k=ykey(s,yr),e=s.years&&s.years[k]||{},r=rhythmO
     items=items.filter(it=>{if(up>=5&&it.kind==="base"&&!used.has(it.date))return false;if(!stat.has(it.date)&&!it.holiday&&!isOver(s,it.date))up++;return true})}
   if(r.freq!=="loose"&&r.endType==="count"&&r.count>0){let held=0;items=items.filter(it=>{if(held>=r.count&&it.kind==="base")return false;if(!canc.has(it.date)&&!it.holiday)held++;return true})}
   let c=0;items.forEach(it=>{it.cancelled=canc.has(it.date)||!!it.holiday;if(!it.cancelled)it.n=++c});return items}
-function lessonTime(s,date){const e=s.years&&s.years[ykey(s,schoolYear(date))]||{};return e.times&&e.times[date]||e.slot||null}
+function lessonTime(s,date){const e=s.years&&s.years[ykey(s,schoolYear(date))]||{};if(e.times&&e.times[date])return e.times[date];
+  const l=slotsOf(e),d=parseIso(date),wd=d?d.getDay():null;return l.find(x=>x.day===wd)||l[0]||null}
 function hasLessonOn(s,date){return lessonList(s,schoolYear(date)).some(x=>x.date===date)}
 function heldOn(s,date){return lessonList(s,schoolYear(date)).some(x=>x.date===date&&!x.holiday)}
 function countOf(r){return r.freq!=="loose"&&r.endType==="count"?r.count:0}
@@ -1312,7 +1296,7 @@ function addExtra(s,date,from,to){const[a,b]=boundsOf(s,viewYear);if(!ISO_RE.tes
   const cur=lessonList(s,viewYear).find(x=>x.date===date);
   if(!cur){e.extra=[...new Set([...(e.extra||[]),date])].sort();ch=true}
   else if(cur.holiday){e.keep=[...new Set([...(e.keep||[]),date])].sort();ch=true}
-  if(from&&to){const sl=e.slot;if(sl&&sl.from===from&&sl.to===to){if(e.times&&e.times[date]){delete e.times[date];ch=true}}else{e.times={...(e.times||{}),[date]:{from,to}};ch=true}}
+  if(from&&to){const sl=slotsOf(e).find(x=>x.day===parseIso(date).getDay())||e.slot;if(sl&&sl.from===from&&sl.to===to){if(e.times&&e.times[date]){delete e.times[date];ch=true}}else{e.times={...(e.times||{}),[date]:{from,to}};ch=true}}
   if(e.times&&!Object.keys(e.times).length)delete e.times;
   if(ch)persist(s.id);setLessonDate(date);renderSidebar();return""}
 function moveLesson(s,from,to){const[a,b]=boundsOf(s,viewYear);if(!ISO_RE.test(to||"")||to<a||to>b)return isOpen(s)?"Kies een datum.":"Kies een datum in schooljaar "+yearShort(viewYear)+".";
@@ -1345,20 +1329,24 @@ $("lesPanel").addEventListener("click",e=>{const btn=e.target.closest("[data-lp]
     const dr=drafts.get(s.id);if(dr&&dr.date===d)drafts.delete(s.id);stash.delete(s.id+"|"+d);persist(s.id);setLessonDate(defaultDate(s));renderSidebar()};
     if(btn.dataset.has)arm(btn,"Les verwijderen",go,"Tik nog eens: les en notities wissen");else go()}});
 $("lesPanel").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;const b=$("lesPanel").querySelector('[data-lp="doadd"],[data-lp="domove"]');if(b){e.preventDefault();b.click()}});
-function fillRhythm(s){const op=isOpen(s),r=rhythmOf(s,viewYear),fy=yearFolderOf(s),own=!!fy&&r.src==="own",[a,b]=op?["",""]:yearBounds(viewYear);$("slotPanel").dataset.fy=fy?"1":"";$("slotPanel").dataset.own=own?"1":"";
-  setMode((!fy||own)&&r.freq==="loose"?"loose":"periodic");$("rhFreq").value=r.freq==="2week"?"2week":"week";$("rhStart").value=r.start||"";$("rhEnd").value=r.endType;$("rhCount").value=r.count||"";$("rhDate").value=r.end||"";
+/* Every student has their own rhythm. Until one is set: every week, from 1 September to 30 June in a school year. */
+function fillRhythm(s){const op=isOpen(s),r=rhythmOf(s,viewYear),[a,b]=op?["",""]:yearBounds(viewYear);$("slotPanel").dataset.year=op?"":"1";
+  setMode(r.freq==="loose"?"loose":"periodic");$("rhFreq").value=r.freq==="2week"?"2week":"week";$("rhStart").value=r.start||"";$("rhEnd").value=r.endType;$("rhCount").value=r.count||"";$("rhDate").value=r.end||"";
   ["rhStart","rhDate"].forEach(id=>{$(id).min=a;$(id).max=b});
-  $("rhEnd").querySelector('[value="year"]').textContent=op?"Doorlopend":"Einde schooljaar";fillSlotNote(fy,r);
+  $("rhEnd").querySelector('[value="year"]').textContent=op?"Doorlopend":"Einde schooljaar";
   $("slotErr").hidden=true;syncRhythm()}
-/* In a Schooljaar folder the pop-up only sets day and time: the rhythm belongs to the folder. "Eigen ritme" gives this student a rhythm of their own. */
-function rhythmLocked(){const p=$("slotPanel");return p.dataset.fy==="1"&&p.dataset.own!=="1"}
-function syncRhythm(){const lock=rhythmLocked(),loose=!lock&&$("slotPanel").dataset.mode==="loose",et=$("rhEnd").value;$("rhPeriodic").hidden=loose;$("rhModeRow").hidden=lock;["rhFreqWrap","rhStartWrap","rhEndWrap"].forEach(id=>{$(id).hidden=lock});$("rhCountWrap").hidden=lock||et!=="count";$("rhDateWrap").hidden=lock||et!=="date"}
-function fillSlotNote(fy,r){const own=$("slotPanel").dataset.own==="1";$("slotNote").hidden=!fy;if(!fy)return;$("slotNoteGo").textContent=fy.name+" instellen";$("slotNoteText").textContent=(own?"Eigen ritme voor deze leerling":"Ritme van de map: "+(r.freq==="loose"?"losse lessen":rhythmLine(r)))+" ·";$("slotNoteReset").hidden=!own;$("slotNoteOwn").hidden=own}
-$("slotNoteGo").addEventListener("click",()=>{const s=current(),f=s&&yearFolderOf(s);if(!f)return;closeSlot();openFolderDlg(f,viewYear)});
-$("slotNoteOwn").addEventListener("click",()=>{const s=current();if(!s)return;const r=rhythmOf(s,viewYear);$("slotPanel").dataset.own="1";setMode(r.freq==="loose"?"loose":"periodic");fillSlotNote(yearFolderOf(s),r);$("slotErr").hidden=true;
-  const b=$("rhMode").querySelector('[aria-pressed="true"]');if(b)b.focus()});
-$("slotNoteReset").addEventListener("click",()=>{const s=current();if(!s)return;const e=s.years[ykey(s,viewYear)];if(!e)return;
-  if(e.rhythm){delete e.rhythm;if(!hasDraft(s.id))lessonDate=defaultDate(s);fillRhythm(s);renderAll();persist(s.id)}else fillRhythm(s);$("slotNoteOwn").focus()});
+/* In a school year the lessons always run from 1 September to 30 June: only the rhythm is chosen */
+function syncRhythm(){const loose=$("slotPanel").dataset.mode==="loose",yr=$("slotPanel").dataset.year==="1",et=$("rhEnd").value;$("rhPeriodic").hidden=loose;
+  $("rhStartWrap").hidden=yr;$("rhEndWrap").hidden=yr;$("rhCountWrap").hidden=yr||et!=="count";$("rhDateWrap").hidden=yr||et!=="date"}
+/* The day lines of the pop-up: one per lesson day, + adds a day, × takes one away */
+const DAY_OPTS=[[1,"maandag"],[2,"dinsdag"],[3,"woensdag"],[4,"donderdag"],[5,"vrijdag"],[6,"zaterdag"],[0,"zondag"]];
+function slotLineHtml(l,i,n){const d=l.day==null?"":String(l.day);
+  return`<div class="slot-line"><label><span class="lt">Dag</span><select data-f="day" aria-label="Dag"><option value="" disabled hidden${d===""?" selected":""}></option>${DAY_OPTS.map(([v,t])=>`<option value="${v}"${String(v)===d?" selected":""}>${t}</option>`).join("")}</select></label><div class="times"><label><span class="lt">Van</span><input type="time" data-f="from" aria-label="Van" value="${esc(l.from||"")}"></label><label><span class="lt">Tot</span><input type="time" data-f="to" aria-label="Tot" value="${esc(l.to||"")}"></label></div><div class="line-btns">${n>1?`<button class="fedit" type="button" data-del-line="${i}" aria-label="Deze dag weghalen" title="Deze dag weghalen">${IC.x}</button>`:""}${i===n-1?`<button class="fedit" type="button" data-add-line aria-label="Nog een dag toevoegen" title="Nog een dag toevoegen">${IC.plus}</button>`:""}</div></div>`}
+function renderLines(list){const l=list.length?list:[{day:null,from:"",to:""}];$("slotLines").innerHTML=l.map((x,i)=>slotLineHtml(x,i,l.length)).join("")}
+function readLines(){return[...$("slotLines").querySelectorAll(".slot-line")].map(r=>{const v=f=>r.querySelector(`[data-f="${f}"]`).value;return{day:v("day")===""?null:Number(v("day")),from:v("from"),to:v("to")}})}
+$("slotLines").addEventListener("click",e=>{const add=e.target.closest("[data-add-line]"),del=e.target.closest("[data-del-line]");if(!add&&!del)return;const l=readLines();$("slotErr").hidden=true;
+  if(add){const last=l[l.length-1];l.push({day:null,from:last.from,to:last.to});renderLines(l);$("slotLines").querySelector(".slot-line:last-child select").focus();return}
+  l.splice(Number(del.dataset.delLine),1);renderLines(l);$("slotLines").querySelector(".slot-line:last-child [data-add-line]").focus()});
 function setMode(m){$("slotPanel").dataset.mode=m;document.querySelectorAll("#rhMode [data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));syncRhythm()}
 $("rhMode").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(b){setMode(b.dataset.mode);$("slotErr").hidden=true}});
 ["rhFreq","rhEnd"].forEach(id=>$(id).addEventListener("change",syncRhythm));
@@ -1377,7 +1365,7 @@ window.addEventListener("keydown",e=>{if(e.key!=="Escape"||!uid)return;e.prevent
   
   if(!$("folderModal").hidden){closeFolderDlg();return}
   if(!$("addForm").hidden){openPanel(null);return}
-  if(t&&t.dataset&&t.dataset.todoInput)t.dataset.cancel="1";
+  if(t&&t.dataset&&(t.dataset.todoInput||t.id==="songTitleInput"))t.dataset.cancel="1";
   if(isTyping(t)){t.blur();keepFocusHere();return}
   if(!$("clock").hidden){stopLesson();$("recBtn").focus();return}
   if(groupOpen){closeGroup();keepFocusHere();return}
@@ -1433,27 +1421,26 @@ function closeSlot(){$("slotPanel").hidden=true;$("slotBtn").setAttribute("aria-
 $("slotBtn").addEventListener("click",()=>{const s=current();if(!s)return;
   if(!$("slotPanel").hidden){closeSlot();return}
   closeDayOff();closeLessons();
-  $("slotDay").value=s.slot&&s.slot.day!=null?String(s.slot.day):"";$("slotFrom").value=s.slot?s.slot.from:"";$("slotTo").value=s.slot?s.slot.to:"";fillRhythm(s);
-  $("slotPanel").hidden=false;$("slotBtn").setAttribute("aria-expanded","true");$("slotFrom").focus()});
+  renderLines(stuSlots(s));fillRhythm(s);
+  $("slotPanel").hidden=false;$("slotBtn").setAttribute("aria-expanded","true");$("slotLines").querySelector('[data-f="from"]').focus()});
 $("slotSave").addEventListener("click",()=>{const s=current();if(!s)return;
   const err=$("slotErr"),fail=m=>{err.textContent=m;err.hidden=false};
-  const fy=$("slotPanel").dataset.fy==="1",own=fy&&$("slotPanel").dataset.own==="1",lock=fy&&!own;
-  if(!lock&&$("slotPanel").dataset.mode==="loose"){s.slot=null;s.years[ykey(s,viewYear)].rhythm=normRhythm({freq:"loose"});
+  if($("slotPanel").dataset.mode==="loose"){setSlots(s,[]);s.years[ykey(s,viewYear)].rhythm=normRhythm({freq:"loose"});
     if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id);return}
-  const from=$("slotFrom").value,to=$("slotTo").value,day=$("slotDay").value;
-  if(day===""){fail("Kies een dag.");return}
-  if(!HHMM.test(from)||!HHMM.test(to)){fail("Vul een begin- en einduur in.");return}
-  if(to<=from){fail("Het einde moet na het begin liggen.");return}
-  if(lock){s.slot=normSlot({day,from,to});if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id);return}
-  const r=normRhythm({freq:$("rhFreq").value,start:$("rhStart").value,endType:$("rhEnd").value,count:$("rhCount").value,end:$("rhDate").value});
+  /* A line left completely empty is skipped, as long as one line remains */
+  let ls=readLines();const filled=ls.filter(l=>l.day!=null||l.from||l.to);if(filled.length)ls=filled;
+  for(const l of ls){if(l.day==null){fail("Kies een dag.");return}
+    if(!HHMM.test(l.from)||!HHMM.test(l.to)){fail("Vul een begin- en einduur in.");return}
+    if(l.to<=l.from){fail("Het einde moet na het begin liggen.");return}}
+  if(new Set(ls.map(l=>l.day)).size<ls.length){fail("Kies voor elke lijn een andere dag.");return}
+  const op=isOpen(s),r=op?normRhythm({freq:$("rhFreq").value,start:$("rhStart").value,endType:$("rhEnd").value,count:$("rhCount").value,end:$("rhDate").value}):normRhythm({freq:$("rhFreq").value});
   if(r.endType==="count"&&!r.count){fail("Vul het aantal lessen in.");return}
   if(r.endType==="date"&&!r.end){fail("Kies de datum van de laatste les.");return}
-  if(isOpen(s)&&!r.start)r.start=today();
-  s.slot=normSlot({day,from,to});const e=s.years[ykey(s,viewYear)];
-  /* A chosen Eigen ritme is kept even when it matches the folder now, so later changes to the folder don't move this student */
-  if(own)e.rhythm=r;else{const inh=normRhythm(inheritedRhythm(s,viewYear));if(JSON.stringify(inh)===JSON.stringify(r))delete e.rhythm;else e.rhythm=r}
+  if(op&&!r.start)r.start=today();
+  setSlots(s,ls.map(normSlot).sort((a,b)=>weekKey(a)-weekKey(b)));const e=s.years[ykey(s,viewYear)];
+  const inh=normRhythm(inheritedRhythm(s,viewYear));if(JSON.stringify(inh)===JSON.stringify(r))delete e.rhythm;else e.rhythm=r;
   if(!hasDraft(s.id))lessonDate=defaultDate(s);closeSlot();renderAll();persist(s.id)});
-$("slotClear").addEventListener("click",()=>{const s=current();if(!s)return;s.slot=null;const e=s.years[ykey(s,viewYear)];if(e)delete e.rhythm;closeSlot();renderAll();persist(s.id)});
+$("slotClear").addEventListener("click",()=>{const s=current();if(!s)return;setSlots(s,[]);const e=s.years[ykey(s,viewYear)];if(e)delete e.rhythm;closeSlot();renderAll();persist(s.id)});
 
 /* Overzicht: what still needs attention before the next lesson day */
 let dashOpen=true,dashReady=false;
@@ -1514,7 +1501,7 @@ function renderDashNow(){$("dashBackup").hidden=!dashReady;
   $("dashSub").hidden=true;
   let html="";
   if(backupDue())html+=`<div class="dash-card remind"><h3>Tijd voor een back-up</h3><p class="dash-text">${lastBackup?"Je laatste back-up is van "+esc(fmtDate(isoOf(new Date(lastBackup))))+".":"Je hebt nog geen back-up van je gegevens."} Bewaar er één buiten de app, bijvoorbeeld in iCloud Drive.</p><div class="backup-actions"><button class="btn" type="button" data-backup-save>Back-up downloaden</button></div></div>`;
-  if(a.noPlan.length)html+=`<div class="dash-card"><h3>Nog geen plan <span class="tcount">${a.noPlan.length}</span></h3><div class="dash-names">${a.noPlan.map(s=>chip(s,a.day,s.slot&&s.slot.from)).join("")}</div></div>`;
+  if(a.noPlan.length)html+=`<div class="dash-card"><h3>Nog geen plan <span class="tcount">${a.noPlan.length}</span></h3><div class="dash-names">${a.noPlan.map(s=>chip(s,a.day,(lessonTime(s,a.day)||{}).from)).join("")}</div></div>`;
   if(a.unsaved.length)html+=`<div class="dash-card"><h3>Nog geen notities <span class="tcount">${a.unsaved.length}</span></h3><div class="dash-names">${a.unsaved.map(([s,l])=>chip(s,l,fmtShort(l))).join("")}</div></div>`;
   if(a.quiet.length)html+=`<div class="dash-card"><h3>Al 3 weken geen les <span class="tcount">${a.quiet.length}</span></h3><div class="quiet-list">${a.quiet.map(([s,l,st])=>`<div class="quiet-row">${chip(s,null,fmtShort(l)+(st>1?" · "+QUIET_WEEKS[st]+" weken":""))}<button class="ghost quiet-done" type="button" data-texted="${esc(s.id)}" data-last="${esc(l)}" data-stage="${st}">Bericht gestuurd</button></div>`).join("")}</div></div>`;
   if(a.noFolder.length)html+=`<div class="dash-card"><h3>Nog geen map <span class="tcount">${a.noFolder.length}</span></h3><p class="dash-text">Sleep ${a.noFolder.length===1?"deze leerling":"deze leerlingen"} in de zijbalk naar een map.</p><div class="dash-names">${a.noFolder.map(s=>chip(s,null,"")).join("")}</div></div>`;
@@ -1531,7 +1518,7 @@ $("dash").addEventListener("click",e=>{
   const tx=e.target.closest("[data-texted]");if(tx){const s=students.get(tx.dataset.texted);if(s){s.texted={last:tx.dataset.last,stage:Number(tx.dataset.stage)};persist(s.id);renderDash();renderTodoCount()}return}
   const g=e.target.closest("[data-dash-go]");if(g){goStudent(g.dataset.dashGo,g.dataset.date);return}
   });
-function lessonGroup(s){if(!s.slot||s.slot.day==null)return[s];return[...students.values()].filter(x=>inYear(x)&&isOpen(x)===isOpen(s)&&x.slot&&x.slot.day===s.slot.day&&x.slot.from===s.slot.from&&x.slot.to===s.slot.to).sort(byName)}
+function lessonGroup(s){const k=slotKey(s);if(!k)return[s];return[...students.values()].filter(x=>inYear(x)&&isOpen(x)===isOpen(s)&&slotKey(x)===k).sort(byName)}
 /* Songs per student: in progress until ticked */
 /* Songs of a group lesson are shared: adding, ticking off, deleting and ordering apply to every student in the group */
 function songTargets(s){return isGroupStudent(s)?lessonGroup(s):[s]}
@@ -1546,8 +1533,13 @@ function songPos(x){return typeof x.pos==="number"?x.pos:(x.createdAt||0)}
 function songsOf(s){const all=s.songs||[],by=(a,b)=>songPos(a)-songPos(b);
   return[all.filter(x=>!x.done&&(isOpen(s)||schoolYear(x.from)<=viewYear)).sort(by),all.filter(x=>x.done&&(isOpen(s)||schoolYear(x.doneOn)===viewYear)).sort(by)]}
 function songRow(x){return`<div class="todo song${x.done?" done":""}" data-id="${esc(x.id)}" data-group="${x.done?"done":"open"}"><button class="grip" type="button" data-grip aria-label="Verplaats ${esc(x.title)} (pijltjestoetsen)"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></g></svg></button><button class="tcheck round" type="button" role="checkbox" aria-checked="${x.done}" data-song="${esc(x.id)}" aria-label="${esc(x.title)}, ${x.done?"afgewerkt":"bezig"}">${CHECKBOX}</button><span class="ttext">${esc(x.title)}</span><button class="tdel" type="button" data-del-song="${esc(x.id)}" aria-label="Nummer verwijderen">×</button></div>`}
-function renderSongs(s){const[open,done]=songsOf(s);$("songShared").hidden=!isGroupStudent(s);
-  $("songList").innerHTML=open.length||done.length?open.concat(done).map(songRow).join(""):`<p class="song-empty">Nog geen nummers.</p>`;
+/* The song list has its own title per student (Nummers unless changed), and the empty text follows it: "Nog geen <title>." */
+const SONG_TITLE="Nummers";
+function songTitleOf(s){return s&&s.songTitle||SONG_TITLE}
+function noneText(t){return"Nog geen "+(/^\p{Lu}\p{Lu}/u.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1))+"."}
+function renderSongs(s){const[open,done]=songsOf(s),t=songTitleOf(s);$("songShared").hidden=!isGroupStudent(s);
+  $("songTitle").textContent=t;$("songTitle").title=t;$("songCard").setAttribute("aria-label",t);
+  $("songList").innerHTML=open.length||done.length?open.concat(done).map(songRow).join(""):`<p class="song-empty">${esc(noneText(t))}</p>`;
   const mine=new Set(open.map(x=>x.title.toLowerCase())),seen=new Map();
   students.forEach(t=>(t.songs||[]).forEach(x=>{const k=x.title.toLowerCase();if(!mine.has(k)&&!seen.has(k))seen.set(k,x.title)}));
   $("songSuggest").innerHTML=[...seen.values()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})).map(t=>`<option value="${esc(t)}"></option>`).join("")}
@@ -1556,6 +1548,14 @@ function addSong(){const s=current(),inp=$("songInput"),title=inp.value.trim().r
   addSongTo(songTargets(s),title,lessonDate);
   inp.value="";renderSongs(s);inp.focus()}
 $("songAdd").addEventListener("click",addSong);
+function editSongTitle(){const s=current();if(!s)return;const inp=$("songTitleInput");inp.value=songTitleOf(s);inp.dataset.id=s.id;delete inp.dataset.cancel;$("songTitleRow").hidden=true;inp.hidden=false;inp.focus();inp.select()}
+function endSongTitle(keep){const inp=$("songTitleInput");if(inp.hidden)return;const s=students.get(inp.dataset.id),v=inp.value.trim().replace(/\s+/g," ").slice(0,40),cancel=inp.dataset.cancel==="1";
+  inp.hidden=true;$("songTitleRow").hidden=false;delete inp.dataset.cancel;
+  if(s&&!cancel){const next=v&&v!==SONG_TITLE?v:undefined;if(next!==s.songTitle){if(next)s.songTitle=next;else delete s.songTitle;persist(s.id)}}
+  const c=current();if(c)renderSongs(c);if(keep)$("songTitleEdit").focus()}
+$("songTitleEdit").addEventListener("click",editSongTitle);
+$("songTitleInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();endSongTitle(true)}});
+$("songTitleInput").addEventListener("blur",()=>endSongTitle(false));
 $("songInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addSong()}});
 let sdrag=null;
 function saveSongOrder(group){const s=current();if(!s)return;const ids=[...$("songList").querySelectorAll(`.song[data-group="${group}"]`)].map(r=>r.dataset.id);
@@ -1592,7 +1592,7 @@ function gDraft(key,date,ms){const k=key+"#"+date;let d=gdrafts.get(k);if(!d||!g
 function curGDraft(){return groupOpen?gdrafts.get(groupOpen.key+"#"+groupOpen.date):null}
 function renderGroup(){const g=groupOpen,ms=groupMembers(g.key);if(!ms.length){groupOpen=null;renderAll();return}
   const date=g.date,fut=isFuture(date),d=gDraft(g.key,date,ms),t=today();
-  $("gName").textContent="Groepsles "+slotText(ms[0].slot).replace(/ /g,"\u00a0").replace(/–/g,"\u2060–\u2060");$("gMembers").textContent=ms.map(m=>m.name).join(", ");
+  $("gName").textContent="Groepsles "+stuSlots(ms[0]).map(x=>slotText(x).replace(/ /g,"\u00a0").replace(/–/g,"\u2060–\u2060")).join(", ");$("gMembers").textContent=ms.map(m=>m.name).join(", ");
   const ds=groupDates(ms);if(!ds.includes(date)){ds.push(date);ds.sort()}
   let n=0,h="";ds.forEach(x=>{const canc=ms.every(m=>{const o=lessonOff(m,x);return o&&o.status==="cancelled"}),pres=ms.filter(m=>hasLessonOn(m,x)&&!lessonOff(m,x)),fin=pres.length&&pres.every(m=>isFinished(m,x)),has=ms.some(m=>textNotes(m,x).length);
     const cls=["sc"];let top,ico="";if(canc){cls.push("st-off");top="valt weg";ico=IC.x}else{top="les "+(++n);if(fin){cls.push("st-saved");ico=IC.check}else if(has){cls.push("st-plan")}}
