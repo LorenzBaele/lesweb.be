@@ -173,6 +173,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;border:1px solid var(--l
 .modal-card{background:var(--surface);color:var(--ink);border-radius:18px;padding:22px;width:min(540px,100%);max-height:100%;overflow:auto;display:grid;gap:14px}
 .modal-card h2{margin:0;font-size:20px;font-weight:600}
 .modal-card p{margin:0}
+.update-card{width:min(440px,100%)}
 .clock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}
 .clock[hidden]{display:none}
 .clock-slot{font-size:clamp(24px,4vw,40px);color:var(--ink-soft);font-variant-numeric:tabular-nums;min-height:1.2em}
@@ -619,6 +620,13 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
     <div class="fm-foot"><button class="link" type="button" id="folderDelete" hidden>Map verwijderen</button><span class="fm-spacer"></span><button class="ghost" type="button" id="folderCancel">Annuleren</button><button class="btn" type="submit" id="folderGo">Maken</button></div>
   </form>
 </div>
+<div class="modal" id="updateModal" role="alertdialog" aria-modal="true" aria-labelledby="updateTitle" aria-describedby="updateText" hidden>
+  <div class="modal-card update-card">
+    <h2 id="updateTitle">Nieuwe versie van Lesweb</h2>
+    <p id="updateText">Je gegevens zijn intussen bewaard met een nieuwere versie van Lesweb. Herlaad de pagina om verder te werken. Tot dan bewaart deze versie niets meer, zodat ze niets van de nieuwe gegevens kan overschrijven.</p>
+    <div class="panel-actions"><button class="btn" type="button" id="updateGo">Pagina herladen</button></div>
+  </div>
+</div>
 <div class="modal" id="lesModal" role="dialog" aria-modal="true" aria-labelledby="lesTitle" hidden>
   <div class="modal-card les-card">
     <div class="todo-head"><h2 id="lesTitle">Les</h2><button class="link" id="lesClose" type="button">Sluiten</button></div>
@@ -663,6 +671,9 @@ let students=new Map(),folders=[],selectedId=null,mode="loading",col=null,metaRe
 const openF=new Set(),stoppedOpen=new Set(),cYear=new Map();
 const drafts=new Map();
 let groupOpen=null;const gdrafts=new Map();
+/* How the data is stored. Raise it whenever a change stores data that an older copy of the app would damage by saving:
+   a copy that finds a higher number in the settings stops saving and asks to reload. A one-time conversion goes in upgradeData. */
+const DATA_VERSION=1;let dataVersion=0,outdated=false,upgraded=false;
 /* Signed-in user and the writes that are still on their way to the server */
 let uid="",pending=0,slow=false,slowTimer=null,fromCache=false,metaWriting=0,metaFailed=false;
 const writing={},failed=new Set();
@@ -817,15 +828,15 @@ function track(p,ok,bad){pending++;if(!slowTimer)slowTimer=setTimeout(()=>{slow=
 function clean(x){return JSON.parse(JSON.stringify(x))}
 /* Firestore keeps writes in order and holds them on the device until the server has them, so every change is handed over at once */
 function persist(id){
-  if(mode!=="cloud")return;
+  if(mode!=="cloud"||outdated)return;
   const s=students.get(id);writing[id]=(writing[id]||0)+1;
   let p;try{p=s?col.doc(id).set(clean(body(s))):col.doc(id).delete()}catch(e){p=Promise.reject(e)}
   track(p,()=>{writing[id]--;failed.delete(id);okWrite()},e=>{writing[id]--;failed.add(id);writeError(e)});
 }
 function persistMeta(){
-  if(mode!=="cloud")return;
+  if(mode!=="cloud"||outdated)return;
   metaWriting++;
-  let p;try{p=metaRef.set(clean({folders,lastBackup}))}catch(e){p=Promise.reject(e)}
+  let p;try{p=metaRef.set(clean({folders,lastBackup,dataVersion:DATA_VERSION}))}catch(e){p=Promise.reject(e)}
   track(p,()=>{metaWriting--;metaFailed=false;okWrite()},e=>{metaWriting--;metaFailed=true;writeError(e)});
 }
 
@@ -1084,6 +1095,8 @@ function assignFolder(s,fid,yr){const f=fid&&folders.find(x=>x.id===fid);if(!f||
 /* Students saved per school year without any folder (how it used to work) move over to having no school year. Done once, on the server's data. */
 function strayYear(s){if(isOpen(s))return false;const ids=new Set(folders.map(f=>f.id)),es=Object.values(s.years||{});return es.length>0&&es.every(e=>!e.folder||!ids.has(e.folder))}
 function settleLoose(){let n=0;students.forEach(s=>{if(writing[s.id]||failed.has(s.id)||!strayYear(s))return;makeOpen(s,null);persist(s.id);n++});if(n){ensureSelection();renderAll()}}
+/* Runs once on the server's data when it was stored by an older version, then marks it with this version */
+function upgradeData(){if(outdated||upgraded||dataVersion>=DATA_VERSION)return;upgraded=true;persistMeta()}
 function setFolderKind(f,kind){const mem=[...students.values()].filter(s=>isOpen(s)?s.years.open.folder===f.id:Object.values(s.years).some(e=>e.folder===f.id));
   if(kind==="open"){mem.forEach(s=>makeOpen(s,f.id));f.kind="open";f.years=[];delete f.periods}
   else{const y=ctxYear(f.id);mem.forEach(s=>makeYear(s,f.id,y));f.kind="year";f.years=[]}
@@ -1204,7 +1217,7 @@ const justDone=new Set();let todoDoneOpen=false,allDoneOpen=false,todoAddOpen=fa
 const CHECKBOX='<span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 function todoYear(t,s){return t.done&&t.doneAt&&!isOpen(s)?schoolYear(isoOf(new Date(t.doneAt))):viewYear}
 function openTodos(){const r=[];students.forEach(s=>{if(inYear(s))(s.todos||[]).forEach(t=>{if(!t.done&&todoYear(t,s)<=viewYear)r.push([s,t])})});return r}
-function renderTodoCount(){const a=attention(),n=a.noPlan.length+a.unsaved.length+a.todosDue+a.quiet.length+a.noFolder.length+(backupDue()?1:0);$("todoCount").textContent=n?String(n):"";$("dashBtn").setAttribute("aria-label","Overzicht"+(n?", "+n+" punten":""))}
+function renderTodoCount(){const a=attention(),n=a.noPlan.length+a.unsaved.length+a.noSlot.length+a.todosDue+a.quiet.length+a.noFolder.length+(backupDue()?1:0);$("todoCount").textContent=n?String(n):"";$("dashBtn").setAttribute("aria-label","Overzicht"+(n?", "+n+" punten":""))}
 function todoRow(t,meta,del,who){return`<div class="todo${t.done?" done":""}"><button class="tcheck" type="button" role="checkbox" aria-checked="${t.done}" data-todo="${esc(t.id)}" aria-label="${esc((who?who.name+": ":"")+t.text)}">${CHECKBOX}</button><span class="ttext">${who?`<button class="twho" type="button" data-goto="${esc(who.id)}">${esc(who.name)}</button>: `:""}<span class="tlabel" role="button" tabindex="0" data-edit-todo="${esc(t.id)}" title="Tik om te bewerken">${esc(t.text)}</span></span>${meta?`<span class="tmeta">${esc(meta)}</span>`:""}${del?`<button class="tdel" type="button" data-del-todo="${esc(t.id)}" aria-label="To-do verwijderen">×</button>`:""}</div>`}
 /* A to-do due on a lesson that didn't go through (cancelled or student absent) moves on to the next lesson */
 function skipped(s,date){return!!lessonOff(s,date)}
@@ -1443,7 +1456,7 @@ function isTyping(t){return!!t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$
 /* Escape is handled here first and kept inside the page, so focus never jumps out to the viewer around it */
 function keepFocusHere(){const v=$("keyHome");if(v)v.focus({preventScroll:true});setTimeout(()=>{if(!document.hasFocus()){try{window.focus()}catch(_){}if(v)v.focus({preventScroll:true})}},60)}
 window.addEventListener("keydown",e=>{if(e.key!=="Escape"||!uid)return;e.preventDefault();e.stopImmediatePropagation();
-  const t=e.target;
+  const t=e.target;if(outdated)return;
   if(!$("keysModal").hidden){closeKeys();return}
   
   if(!$("folderModal").hidden){closeFolderDlg();return}
@@ -1456,7 +1469,7 @@ window.addEventListener("keydown",e=>{if(e.key!=="Escape"||!uid)return;e.prevent
   if(groupOpen){closeGroup();keepFocusHere();return}
   if(dashOpen){closeDash();keepFocusHere();return}
   keepFocusHere()},true);
-document.addEventListener("keydown",e=>{if(e.defaultPrevented||!uid)return;const t=e.target,typing=isTyping(t),keysOpen=!$("keysModal").hidden||!$("folderModal").hidden,clockOpen=!$("clock").hidden;
+document.addEventListener("keydown",e=>{if(e.defaultPrevented||!uid||outdated)return;const t=e.target,typing=isTyping(t),keysOpen=!$("keysModal").hidden||!$("folderModal").hidden,clockOpen=!$("clock").hidden;
   if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)&&!$("slotModal").hidden){e.preventDefault();$("slotSave").click();return}
   if(!$("lesModal").hidden)return;
   if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){
@@ -1485,7 +1498,7 @@ document.addEventListener("keydown",e=>{if(e.defaultPrevented||!uid)return;const
 /* Up/down arrow keys step through students, unless you're typing or a window is open */
 document.addEventListener("keydown",e=>{if(!uid||(e.key!=="ArrowUp"&&e.key!=="ArrowDown")||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
-  if(dashOpen||groupOpen||!$("clock").hidden||!$("keysModal").hidden||!$("folderModal").hidden||!current())return;
+  if(outdated||dashOpen||groupOpen||!$("clock").hidden||!$("keysModal").hidden||!$("folderModal").hidden||!current())return;
   e.preventDefault();stepStudent(e.key==="ArrowUp"?-1:1)});
 function closeDayOff(){$("dayOffPanel").hidden=true;$("dayOffBtn").setAttribute("aria-expanded","false")}
 $("dayOffBtn").addEventListener("click",()=>{
@@ -1555,7 +1568,9 @@ function attentionNow(){const day=firstLessonDay(),t=today(),[ya]=yearBounds(vie
   quiet.sort((a,b)=>a[1]<b[1]?-1:1);
   /* Once there are folders, a student who isn't in one yet still needs a place */
   const noFolder=folders.length?sorted().filter(s=>!s.stopped&&!folderOf(s)).sort(byName):[];
-  return{day,noPlan,unsaved,todosDue,quiet,noFolder}}
+  /* Students with no lesson day and time yet (and not on loose lessons) have no lessons in their calendar */
+  const noSlot=sorted().filter(s=>!s.stopped&&!s.slot&&rhythmOf(s,viewYear).freq!=="loose").sort(byName);
+  return{day,noPlan,unsaved,noSlot,todosDue,quiet,noFolder}}
 const QUIET_WEEKS=[0,3,6,10];
 function chip(s,date,label){return`<button class="dash-chip" type="button" data-dash-go="${esc(s.id)}"${date?` data-date="${esc(date)}"`:""}>${label?`<small>${esc(label)}</small>`:""}${esc(s.name)}</button>`}
 /* Back-up: download everything as one file, restore from it, reminder after 30 days */
@@ -1565,7 +1580,7 @@ function saveFile(name,text){const a=document.createElement("a"),url=URL.createO
 function backupDue(){return mode!=="loading"&&students.size>0&&(!lastBackup||Date.now()-lastBackup>BACKUP_DAYS*864e5)}
 function backupMsg(t,ok){const m=$("backupMsg");m.textContent=t||"";m.hidden=!t;m.classList.toggle("ok",!!ok)}
 function downloadBackup(){backupMsg("");
-  const data=JSON.stringify({app:"Lesweb",version:1,exportedAt:new Date().toISOString(),folders,students:[...students.values()].map(s=>({id:s.id,...body(s)}))},null,1);
+  const data=JSON.stringify({app:"Lesweb",version:1,dataVersion:DATA_VERSION,exportedAt:new Date().toISOString(),folders,students:[...students.values()].map(s=>({id:s.id,...body(s)}))},null,1);
   try{saveFile("lesweb-backup-"+today()+".json",data);lastBackup=Date.now();persistMeta();renderTodoCount();renderDash();backupMsg("Back-up gedownload.",true)}
   catch(e){console.error(e);backupMsg("Downloaden lukte niet.")}}
 function renderBackup(){const d=lastBackup?new Date(lastBackup):null;
@@ -1574,6 +1589,7 @@ function renderBackup(){const d=lastBackup?new Date(lastBackup):null;
 $("restoreBtn").addEventListener("click",()=>{backupMsg("");$("restoreFile").value="";$("restoreFile").click()});
 $("restoreFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
   try{const o=JSON.parse(await f.text());if(!o||o.app!=="Lesweb"||!Array.isArray(o.students))throw 0;
+    if((Number(o.dataVersion)||0)>DATA_VERSION){restoreData=null;renderBackup();backupMsg("Deze back-up komt uit een nieuwere versie van Lesweb. Herlaad de pagina en probeer opnieuw.");return}
     const list=o.students.filter(d=>d&&d.id&&d.name),when=o.exportedAt?fmtDate(isoOf(new Date(o.exportedAt))):"onbekende datum";
     restoreData={o,list,summary:"Back-up van "+when+" met "+list.length+" leerling"+(list.length===1?"":"en")+". Leerlingen uit de back-up krijgen de versie uit het bestand terug; leerlingen die er niet in zitten blijven gewoon staan."};
     renderBackup()}
@@ -1594,6 +1610,7 @@ function renderDashNow(){$("dashBackup").hidden=!dashReady;
   if(a.noPlan.length)html+=`<div class="dash-card"><h3>Nog geen plan <span class="tcount">${a.noPlan.length}</span></h3><div class="dash-names">${a.noPlan.map(s=>chip(s,a.day,(lessonTime(s,a.day)||{}).from)).join("")}</div></div>`;
   if(a.unsaved.length)html+=`<div class="dash-card"><h3>Nog geen notities <span class="tcount">${a.unsaved.length}</span></h3><div class="dash-names">${a.unsaved.map(([s,l])=>chip(s,l,fmtShort(l))).join("")}</div></div>`;
   if(a.quiet.length)html+=`<div class="dash-card"><h3>Al 3 weken geen les <span class="tcount">${a.quiet.length}</span></h3><div class="quiet-list">${a.quiet.map(([s,l,st])=>`<div class="quiet-row">${chip(s,null,fmtShort(l)+(st>1?" · "+QUIET_WEEKS[st]+" weken":""))}<button class="ghost quiet-done" type="button" data-texted="${esc(s.id)}" data-last="${esc(l)}" data-stage="${st}">Bericht gestuurd</button></div>`).join("")}</div></div>`;
+  if(a.noSlot.length)html+=`<div class="dash-card"><h3>Nog geen lesmoment <span class="tcount">${a.noSlot.length}</span></h3><p class="dash-text">Tik op een naam om een dag en uur in te stellen.</p><div class="dash-names">${a.noSlot.map(s=>`<button class="dash-chip" type="button" data-dash-slot="${esc(s.id)}">${esc(s.name)}</button>`).join("")}</div></div>`;
   if(a.noFolder.length)html+=`<div class="dash-card"><h3>Nog geen map <span class="tcount">${a.noFolder.length}</span></h3><p class="dash-text">Sleep ${a.noFolder.length===1?"deze leerling":"deze leerlingen"} in de zijbalk naar een map.</p><div class="dash-names">${a.noFolder.map(s=>chip(s,null,"")).join("")}</div></div>`;
   renderTodoAll();const open=openTodos().length,doneAny=!$("todoAllDoneToggle").hidden;
   $("dashTodos").hidden=!open;$("dashTodoCount").textContent=open?String(open):"";
@@ -1606,6 +1623,7 @@ function goStudent(id,date){const y=schoolYear(today());dashOpen=false;if(id===s
 $("dashBtn").addEventListener("click",()=>{dashOpen?closeDash():openDash()});
 $("dash").addEventListener("click",e=>{
   const tx=e.target.closest("[data-texted]");if(tx){const s=students.get(tx.dataset.texted);if(s){s.texted={last:tx.dataset.last,stage:Number(tx.dataset.stage)};persist(s.id);renderDash();renderTodoCount()}return}
+  const sl=e.target.closest("[data-dash-slot]");if(sl){goStudent(sl.dataset.dashSlot);if(current()&&current().id===sl.dataset.dashSlot)$("slotBtn").click();return}
   const g=e.target.closest("[data-dash-go]");if(g){goStudent(g.dataset.dashGo,g.dataset.date);return}
   });
 function lessonGroup(s){const k=slotKey(s);if(!k)return[s];return[...students.values()].filter(x=>inYear(x)&&isOpen(x)===isOpen(s)&&slotKey(x)===k).sort(byName)}
@@ -1749,10 +1767,11 @@ function start(user){
   const usableS=snap=>!snap.metadata.fromCache||(allowCache&&snap.docs.length>0);
   const usableM=doc=>!doc.metadata.fromCache||(allowCache&&(doc.exists||!!(lastS&&lastS.docs.length)));
   /* Only on what the server sent: an old cache could miss folders and move students by mistake */
-  const settle=()=>{if(mode==="cloud"&&lastS&&!lastS.metadata.fromCache&&lastM&&!lastM.metadata.fromCache&&!metaWriting&&!metaFailed)settleLoose()};
+  const settle=()=>{if(mode==="cloud"&&lastS&&!lastS.metadata.fromCache&&lastM&&!lastM.metadata.fromCache&&!metaWriting&&!metaFailed){settleLoose();upgradeData()}};
   const ready=()=>{if(mode==="loading"&&gotS&&gotM){mode="cloud";dashReady=true;ensureSelection();renderAll()}};
   const takeMeta=doc=>{const d=doc.exists?doc.data():null,sig=JSON.stringify(d);if(gotM&&sig===metaSig)return;gotM=true;metaSig=sig;
     if(!metaWriting&&!metaFailed){folders=normFolders(d&&d.folders);lastBackup=Number(d&&d.lastBackup)||0}
+    dataVersion=Number(d&&d.dataVersion)||0;if(dataVersion>DATA_VERSION)lockOutdated();
     if(mode==="cloud"){renderSidebar();if(dashOpen)renderDash()}else ready()};
   const takeStudents=snap=>{gotS=true;
     const next=new Map(),keep=id=>writing[id]||failed.has(id);
@@ -1775,6 +1794,9 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!auth)r
 /* Signing out reloads the page, so nothing of one account stays in memory for the next */
 $("logoutBtn").addEventListener("click",e=>{const btn=e.currentTarget,go=()=>auth.signOut();
   if(unsavedWork())arm(btn,"Uitloggen",go,"Niet alles is opgeslagen. Tik nog eens om toch uit te loggen");else go()});
+/* Data stored by a newer version locks this copy, which could damage it by saving */
+function lockOutdated(){if(outdated)return;outdated=true;closeSlot();closeLessons();$("updateModal").hidden=false;document.body.style.overflow="hidden";$("updateGo").focus()}
+$("updateGo").addEventListener("click",()=>location.reload());
 window.addEventListener("online",setStatus);
 window.addEventListener("offline",setStatus);
 function init(){
