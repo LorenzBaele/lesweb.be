@@ -54,6 +54,11 @@ button,input,textarea,select{font:inherit;color:inherit}
 
 .brand svg{flex:none}
 .brand h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
+/* Uitloggen: an icon at the top right of the sidebar. With unsaved work a bubble asks for a second tap. */
+.logout{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:transparent;color:var(--ink-soft);cursor:pointer}
+.logout:hover{background:var(--line-soft);color:var(--ink)}
+.logout[data-armed]{color:var(--danger)}
+.logout-warn{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:max-content;max-width:220px;background:var(--ink);color:var(--surface);font-size:13px;line-height:1.35;text-align:left;padding:8px 10px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .stu-list{display:flex;flex-direction:column;gap:2px}
 .stu{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;min-height:44px;border:0;border-radius:10px;background:transparent;cursor:pointer}
 .stu{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -444,7 +449,7 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
       <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><polygon points="13,3.05 23.46,10.65 19.47,22.95 6.53,22.95 2.54,10.65" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><polygon points="13,8.55 18.23,12.35 16.23,18.5 9.77,18.5 7.77,12.35" fill="var(--brass)"/></svg>
       <h1>Lesweb</h1>
     </div>
-    
+    <button class="logout" id="logoutBtn" type="button" aria-label="Uitloggen" title="Uitloggen"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4h-3A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15 8l4 4-4 4M19 12H9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logout-warn" hidden>Niet alles is opgeslagen. Tik nog eens om toch uit te loggen.</span></button>
     </div>
     <form class="panel" id="addForm" autocomplete="off" hidden>
       <input type="text" id="addName" placeholder="Naam" aria-label="Naam nieuwe leerling" maxlength="60">
@@ -462,7 +467,6 @@ body.signed-out .app,body.signed-out .rec{display:none!important}
         
         <button class="link" id="stopStu" type="button" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> <span>Leerling stoppen</span></button>
         <button class="link" id="removeStu" type="button" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> <span>Leerling verwijderen</span></button>
-        <button class="link" id="logoutBtn" type="button">Uitloggen</button>
       </div>
       <div class="status" id="status" role="status">Verbinden…</div>
     </div>
@@ -1758,7 +1762,7 @@ let auth=null,db=null;
 function loginMsg(t){const m=$("loginErr");m.textContent=t||"";m.hidden=!t}
 function showLogin(){$("login").hidden=false;$("loginWait").hidden=true;$("loginForm").hidden=false}
 function start(user){
-  uid=user.uid;$("logoutBtn").title="Ingelogd als "+user.email;
+  uid=user.uid;$("logoutBtn").title="Uitloggen (ingelogd als "+user.email+")";
   document.body.classList.remove("signed-out");$("login").hidden=true;
   metaRef=db.doc("data/users/"+uid+"/app");col=metaRef.collection("students");
   /* The first answer can come from this device's cache and be old, and editing that would overwrite newer data.
@@ -1792,8 +1796,10 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!auth)r
   catch(err){const c=err&&err.code;loginMsg(c==="auth/network-request-failed"?"Geen verbinding. Controleer je internet.":c==="auth/too-many-requests"?"Te veel pogingen. Wacht even en probeer opnieuw.":["auth/invalid-credential","auth/invalid-login-credentials","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(c)?"E-mail of wachtwoord klopt niet.":"Inloggen lukte niet ("+(c||"onbekende fout")+").")}
   b.disabled=false});
 /* Signing out reloads the page, so nothing of one account stays in memory for the next */
-$("logoutBtn").addEventListener("click",e=>{const btn=e.currentTarget,go=()=>auth.signOut();
-  if(unsavedWork())arm(btn,"Uitloggen",go,"Niet alles is opgeslagen. Tik nog eens om toch uit te loggen");else go()});
+$("logoutBtn").addEventListener("click",e=>{const btn=e.currentTarget,warn=btn.querySelector(".logout-warn");
+  if(!unsavedWork()||btn.dataset.armed){auth.signOut();return}
+  btn.dataset.armed="1";warn.hidden=false;btn.setAttribute("aria-label",warn.textContent);
+  setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;warn.hidden=true;btn.setAttribute("aria-label","Uitloggen")}},3000)});
 /* Data stored by a newer version locks this copy, which could damage it by saving */
 function lockOutdated(){if(outdated)return;outdated=true;closeSlot();closeLessons();$("updateModal").hidden=false;document.body.style.overflow="hidden";$("updateGo").focus()}
 $("updateGo").addEventListener("click",()=>location.reload());
