@@ -851,8 +851,10 @@ function rowsHtml(list){return list.map((s,i)=>{const k=slotKey(s),pk=i>0?slotKe
   const up=k&&k===pk,down=k&&k===nk;return(down&&!up?`<button class="ghead" type="button" data-group="${esc(k)}" data-year="${viewYear}" aria-current="${!!(groupOpen&&groupOpen.key===k)}">Groepsles</button>`:"")+stuBtn(s,up||down?(up&&down?"grp grp-mid":up?"grp grp-last":"grp grp-first"):"")}).join("")}
 function stuBtn(s,grp){return`<button class="stu${grp?" "+grp:""}${s.stopped?" stopped":""}" type="button" data-id="${esc(s.id)}" data-year="${viewYear}" aria-current="${!dashOpen&&!groupOpen&&s.id===selectedId&&(isOpen(s)||viewYear===selYear)}"><span class="sname">${esc(s.name)}${hasDraft(s.id)?`<span class="udot" title="Niet opgeslagen"></span><span class="sr">, niet opgeslagen</span>`:""}</span>${stuTime(s)}</button>`}
 function lastHeld(s){const L=lessonList(s,viewYear);for(let i=L.length-1;i>=0;i--)if(isFinished(s,L[i].date))return L[i].date;return""}
-/* Loose and stopped private students show when they last had a lesson */
-function stuTime(s){if(isOpen(s)&&(s.stopped||rhythmOf(s,viewYear).freq==="loose")){const l=lastHeld(s);return l?`<span class="stime">laatst ${esc(fmtShort(l))}</span>`:""}
+/* The first planned lesson that hasn't ended yet and isn't cancelled or marked absent */
+function nextPlanned(s){const x=lessonList(s,viewYear).find(x=>!x.cancelled&&!ownOff(s,x.date)&&!isOver(s,x.date));return x?x.date:""}
+/* Loose private students show their next planned lesson, or else when they last had one. Stopped students show their last lesson. */
+function stuTime(s){if(isOpen(s)&&(s.stopped||rhythmOf(s,viewYear).freq==="loose")){const n=s.stopped?"":nextPlanned(s);if(n)return`<span class="stime">volgende ${esc(fmtShort(n))}</span>`;const l=lastHeld(s);return l?`<span class="stime">laatst ${esc(fmtShort(l))}</span>`:""}
   return rhythmOf(s,viewYear).freq==="loose"?`<span class="stime">los</span>`:s.slot?(l=>`<span class="stime"${l.length>1?` title="${esc(slotsText(l))}"`:""}>${esc(slotText(s.slot))}${l.length>1?" +"+(l.length-1):""}</span>`)(stuSlots(s)):""}
 /* A Doorlopend folder: one list, with students who stopped in a collapsed Gestopt list */
 function openFolderHtml(f,items){const act=items.filter(s=>!s.stopped),stop=items.filter(s=>s.stopped),fk=f?f.id:"";
